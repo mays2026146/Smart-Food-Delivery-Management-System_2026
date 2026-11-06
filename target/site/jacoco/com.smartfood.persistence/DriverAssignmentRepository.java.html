@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DriverAssignmentRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.persistence</a> &gt; <span class="el_source">DriverAssignmentRepository.java</span></div><h1>DriverAssignmentRepository.java</h1><pre class="source lang-java linenums">package com.smartfood.persistence;
+
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.*;
+
+/** Stores active order-to-driver assignments as a small human-readable properties file. */
+public class DriverAssignmentRepository {
+    private final Path file;
+<span class="nc" id="L10">    public DriverAssignmentRepository() { this(Path.of(&quot;data&quot;, &quot;driver-assignments.properties&quot;)); }</span>
+<span class="fc" id="L11">    public DriverAssignmentRepository(Path file) { this.file = Objects.requireNonNull(file); }</span>
+    private Properties read() {
+<span class="fc" id="L13">        Properties p = new Properties();</span>
+<span class="fc bfc" id="L14" title="All 2 branches covered.">        if (Files.exists(file)) try (var in = Files.newInputStream(file)) { p.load(in); }</span>
+<span class="pc" id="L15">        catch (IOException ex) { throw new IllegalStateException(&quot;تعذر قراءة إسنادات الطلبات&quot;, ex); }</span>
+<span class="fc" id="L16">        return p;</span>
+    }
+    private void write(Properties p) {
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">        try { Path parent=file.toAbsolutePath().getParent(); if(parent!=null) Files.createDirectories(parent);</span>
+<span class="fc" id="L20">            try(var out=Files.newOutputStream(file)){p.store(out,&quot;Active Smart Food driver assignments&quot;);}</span>
+<span class="pc" id="L21">        } catch(IOException ex){throw new IllegalStateException(&quot;تعذر حفظ إسناد الطلب&quot;,ex);}</span>
+<span class="fc" id="L22">    }</span>
+<span class="fc" id="L23">    public synchronized Optional&lt;String&gt; findDriverId(int orderId) { return Optional.ofNullable(read().getProperty(String.valueOf(orderId))); }</span>
+<span class="fc" id="L24">    public synchronized void assign(int orderId, String driverId) { Properties p=read(); p.setProperty(String.valueOf(orderId),driverId); write(p); }</span>
+<span class="fc" id="L25">    public synchronized void remove(int orderId) { Properties p=read(); p.remove(String.valueOf(orderId)); write(p); }</span>
+<span class="fc" id="L26">    public synchronized boolean isAssigned(int orderId) { return findDriverId(orderId).isPresent(); }</span>
+<span class="fc" id="L27">    public synchronized boolean isDriverAssigned(String driverId) { Properties p = read(); return p.stringPropertyNames().stream().anyMatch(orderId -&gt; Objects.equals(p.getProperty(orderId), driverId)); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

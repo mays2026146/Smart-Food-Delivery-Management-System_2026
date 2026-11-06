@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Restaurant.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.domain</a> &gt; <span class="el_source">Restaurant.java</span></div><h1>Restaurant.java</h1><pre class="source lang-java linenums">package com.smartfood.domain;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Represents a restaurant in the Smart Food Delivery System.
+ */
+public class Restaurant implements java.io.Serializable {
+
+    private final int id;
+    private final String name;
+    private boolean open;
+    private final List&lt;MenuItem&gt; menuItems;
+    private final String deliveryZone;
+    private final double minimumOrderValue;
+
+    /**
+     * Creates a new restaurant.
+     *
+     * @param id unique restaurant identifier
+     * @param name restaurant name
+     * @param open whether the restaurant is currently open
+     */
+    public Restaurant(int id, String name, boolean open) {
+<span class="fc" id="L27">        this(id, name, open, &quot;Nablus&quot;, 20.0);</span>
+<span class="fc" id="L28">    }</span>
+
+    /**
+     * Creates a restaurant with delivery policies.
+     *
+     * @param id unique restaurant identifier
+     * @param name restaurant name
+     * @param open whether the restaurant is currently open
+     * @param deliveryZone city/zone served by the restaurant
+     * @param minimumOrderValue minimum order value accepted by the restaurant
+     */
+    public Restaurant(int id, String name, boolean open,
+<span class="fc" id="L40">                      String deliveryZone, double minimumOrderValue) {</span>
+<span class="fc" id="L41">        this.id = id;</span>
+<span class="fc" id="L42">        this.name = name;</span>
+<span class="fc" id="L43">        this.open = open;</span>
+<span class="fc" id="L44">        this.menuItems = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L45">        this.deliveryZone = deliveryZone;</span>
+<span class="fc" id="L46">        this.minimumOrderValue = minimumOrderValue;</span>
+<span class="fc" id="L47">    }</span>
+
+    public int getId() {
+<span class="fc" id="L50">        return id;</span>
+    }
+
+    public String getName() {
+<span class="nc" id="L54">        return name;</span>
+    }
+
+    public boolean isOpen() {
+<span class="fc" id="L58">        return open;</span>
+    }
+
+    public String getDeliveryZone() {
+<span class="nc" id="L62">        return deliveryZone;</span>
+    }
+
+    public double getMinimumOrderValue() {
+<span class="fc" id="L66">        return minimumOrderValue;</span>
+    }
+
+    public boolean serves(DeliveryAddress address) {
+<span class="pc bpc" id="L70" title="2 of 4 branches missed.">        return address != null &amp;&amp; address.isValid()</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">                &amp;&amp; deliveryZone.equalsIgnoreCase(address.getCity().trim());</span>
+    }
+
+    public void setOpen(boolean open) {
+<span class="fc" id="L75">        this.open = open;</span>
+<span class="fc" id="L76">    }</span>
+
+    /**
+     * Adds a menu item to the restaurant.
+     *
+     * @param item menu item to add
+     */
+    public void addMenuItem(MenuItem item) {
+<span class="fc" id="L84">        menuItems.add(item);</span>
+<span class="fc" id="L85">    }</span>
+
+    /**
+     * Returns all menu items.
+     *
+     * @return unmodifiable list of menu items
+     */
+    public List&lt;MenuItem&gt; getMenuItems() {
+<span class="fc" id="L93">        return Collections.unmodifiableList(menuItems);</span>
+    }
+
+    /**
+     * Returns only currently available menu items.
+     *
+     * @return list of available menu items
+     */
+    public List&lt;MenuItem&gt; getAvailableMenuItems() {
+<span class="nc" id="L102">        return menuItems.stream()</span>
+<span class="nc" id="L103">                .filter(MenuItem::isAvailable)</span>
+<span class="nc" id="L104">                .toList();</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="nc" id="L109">        return name;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

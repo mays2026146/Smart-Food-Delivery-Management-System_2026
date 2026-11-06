@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MenuItem.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.domain</a> &gt; <span class="el_source">MenuItem.java</span></div><h1>MenuItem.java</h1><pre class="source lang-java linenums">package com.smartfood.domain;
+
+/**
+ * Represents a menu item offered by a restaurant.
+ */
+public class MenuItem implements java.io.Serializable {
+
+    /** Keeps compatibility with menu items serialized by the earlier Sprint builds. */
+    private static final long serialVersionUID = -4522679743021859488L;
+
+    private final int id;
+    private final String name;
+    private double price;
+    private boolean available;
+
+    /**
+     * Creates a new menu item.
+     *
+     * @param id unique menu item identifier
+     * @param name menu item name
+     * @param price menu item price
+     * @param available whether the item is currently available
+     */
+<span class="fc" id="L24">    public MenuItem(int id, String name, double price, boolean available) {</span>
+<span class="fc" id="L25">        this.id = id;</span>
+<span class="fc" id="L26">        this.name = name;</span>
+<span class="fc" id="L27">        this.price = price;</span>
+<span class="fc" id="L28">        this.available = available;</span>
+<span class="fc" id="L29">    }</span>
+
+    public int getId() {
+<span class="fc" id="L32">        return id;</span>
+    }
+
+    public String getName() {
+<span class="fc" id="L36">        return name;</span>
+    }
+
+    public double getPrice() {
+<span class="fc" id="L40">        return price;</span>
+    }
+
+    /** Updates the item price after validating it is non-negative. */
+    public void setPrice(double price) {
+<span class="fc bfc" id="L45" title="All 4 branches covered.">        if (!Double.isFinite(price) || price &lt; 0) throw new IllegalArgumentException(&quot;Price must be a non-negative number.&quot;);</span>
+<span class="fc" id="L46">        this.price = price;</span>
+<span class="fc" id="L47">    }</span>
+
+    public boolean isAvailable() {
+<span class="fc" id="L50">        return available;</span>
+    }
+
+    public void setAvailable(boolean available) {
+<span class="fc" id="L54">        this.available = available;</span>
+<span class="fc" id="L55">    }</span>
+
+    @Override
+    public String toString() {
+<span class="fc" id="L59">        return name + &quot; - &quot; + String.format(&quot;%.2f&quot;, price) + &quot; ILS&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

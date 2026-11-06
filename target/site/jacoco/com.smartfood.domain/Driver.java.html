@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Driver.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.domain</a> &gt; <span class="el_source">Driver.java</span></div><h1>Driver.java</h1><pre class="source lang-java linenums">
+package com.smartfood.domain;
+
+import java.io.Serializable;
+
+/**
+ * Represents a delivery driver in the Smart Food Delivery Management System.
+ *
+ * &lt;p&gt;Each driver has a vehicle type, location distance, estimated delivery
+ * time, availability status, order capacity, and maximum delivery distance.
+ * Electric vehicle drivers also have a battery percentage that determines
+ * whether they can complete a delivery.&lt;/p&gt;
+ *
+ * &lt;p&gt;This class validates driver information during construction and provides
+ * methods to check whether a driver can deliver an order based on distance,
+ * item count, and battery range.&lt;/p&gt;
+ *
+ * @author SmartFoodDelivery Team
+ * @version 1.0
+ */
+public class Driver implements Serializable {
+
+    /**
+     * Serialization version identifier used when saving and restoring
+     * driver objects.
+     */
+    private static final long serialVersionUID = 2181666637380000734L;
+
+    /** Unique identifier of the driver. */
+    private final String id;
+
+    /** Full name of the driver. */
+    private final String name;
+
+    /** Vehicle type used by the driver. */
+    private final DriverType type;
+
+    /** Distance from the restaurant, measured in kilometres. */
+    private final double distanceFromRestaurantKm;
+
+    /** Estimated delivery time in minutes. */
+    private final double estimatedMinutes;
+
+    /** Current availability status of the driver; initially available. */
+<span class="fc" id="L45">    private DriverStatus status = DriverStatus.AVAILABLE;</span>
+
+    /**
+     * Remaining battery percentage for an electric vehicle.
+     * Non-electric drivers use a value of 100%.
+     */
+    private double batteryPercent;
+
+    /** Maximum number of items the driver can carry in one order. */
+    private final int maxOrderItems;
+
+    /** Maximum permitted delivery distance in kilometres. */
+    private double maxDeliveryDistanceKm;
+
+    /**
+     * Creates a driver using the default battery, order capacity, and
+     * maximum delivery distance for the specified vehicle type.
+     *
+     * @param id unique driver identifier
+     * @param name driver's name
+     * @param type vehicle type
+     * @param distanceFromRestaurantKm distance from the restaurant in kilometres
+     * @param estimatedMinutes estimated delivery time in minutes
+     */
+    public Driver(String id, String name, DriverType type,
+                  double distanceFromRestaurantKm, double estimatedMinutes) {
+<span class="fc" id="L71">        this(id, name, type, distanceFromRestaurantKm, estimatedMinutes,</span>
+<span class="fc" id="L72">                100.0, defaultCapacity(type), defaultMaxDistance(type));</span>
+<span class="fc" id="L73">    }</span>
+
+    /**
+     * Creates a driver with a specified battery percentage and order capacity,
+     * using the default maximum delivery distance for the vehicle type.
+     *
+     * @param id unique driver identifier
+     * @param name driver's name
+     * @param type vehicle type
+     * @param distanceFromRestaurantKm distance from the restaurant in kilometres
+     * @param estimatedMinutes estimated delivery time in minutes
+     * @param batteryPercent battery percentage, from 0 to 100
+     * @param maxOrderItems maximum number of items per order
+     */
+    public Driver(String id, String name, DriverType type,
+                  double distanceFromRestaurantKm, double estimatedMinutes,
+                  double batteryPercent, int maxOrderItems) {
+<span class="fc" id="L90">        this(id, name, type, distanceFromRestaurantKm, estimatedMinutes,</span>
+<span class="fc" id="L91">                batteryPercent, maxOrderItems, defaultMaxDistance(type));</span>
+<span class="fc" id="L92">    }</span>
+
+    /**
+     * Creates a driver with explicitly specified vehicle capabilities.
+     *
+     * @param id unique driver identifier
+     * @param name driver's name
+     * @param type vehicle type
+     * @param distanceFromRestaurantKm distance from the restaurant in kilometres
+     * @param estimatedMinutes estimated delivery time in minutes
+     * @param batteryPercent battery percentage, from 0 to 100
+     * @param maxOrderItems maximum number of items per order
+     * @param maxDeliveryDistanceKm maximum delivery distance in kilometres
+     * @throws IllegalArgumentException if required values are invalid
+     */
+    public Driver(String id, String name, DriverType type,
+                  double distanceFromRestaurantKm, double estimatedMinutes,
+                  double batteryPercent, int maxOrderItems,
+<span class="fc" id="L110">                  double maxDeliveryDistanceKm) {</span>
+
+<span class="pc bpc" id="L112" title="2 of 6 branches missed.">        if (id == null || id.trim().isEmpty()</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">                || name == null || name.trim().isEmpty()) {</span>
+<span class="fc" id="L114">            throw new IllegalArgumentException(</span>
+                    &quot;Driver id and name are required&quot;);
+        }
+
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (type == null) {</span>
+<span class="fc" id="L119">            throw new IllegalArgumentException(&quot;Driver type is required&quot;);</span>
+        }
+
+<span class="pc bpc" id="L122" title="1 of 4 branches missed.">        if (!Double.isFinite(distanceFromRestaurantKm)</span>
+                || distanceFromRestaurantKm &lt; 0
+<span class="pc bpc" id="L124" title="1 of 4 branches missed.">                || !Double.isFinite(estimatedMinutes)</span>
+                || estimatedMinutes &lt; 0) {
+<span class="fc" id="L126">            throw new IllegalArgumentException(</span>
+                    &quot;Distance and time cannot be negative&quot;);
+        }
+
+<span class="pc bpc" id="L130" title="2 of 6 branches missed.">        if (!Double.isFinite(batteryPercent)</span>
+                || batteryPercent &lt; 0 || batteryPercent &gt; 100) {
+<span class="fc" id="L132">            throw new IllegalArgumentException(</span>
+                    &quot;Battery must be between 0 and 100&quot;);
+        }
+
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        if (maxOrderItems &lt; 1) {</span>
+<span class="fc" id="L137">            throw new IllegalArgumentException(</span>
+                    &quot;Capacity must be at least one item&quot;);
+        }
+
+<span class="pc bpc" id="L141" title="1 of 4 branches missed.">        if (!Double.isFinite(maxDeliveryDistanceKm)</span>
+                || maxDeliveryDistanceKm &lt;= 0) {
+<span class="fc" id="L143">            throw new IllegalArgumentException(</span>
+                    &quot;Maximum delivery distance must be positive&quot;);
+        }
+
+<span class="fc" id="L147">        this.id = id;</span>
+<span class="fc" id="L148">        this.name = name;</span>
+<span class="fc" id="L149">        this.type = type;</span>
+<span class="fc" id="L150">        this.distanceFromRestaurantKm = distanceFromRestaurantKm;</span>
+<span class="fc" id="L151">        this.estimatedMinutes = estimatedMinutes;</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        this.batteryPercent = type == DriverType.ELECTRIC_VEHICLE</span>
+<span class="fc" id="L153">                ? batteryPercent : 100.0;</span>
+<span class="fc" id="L154">        this.maxOrderItems = maxOrderItems;</span>
+<span class="fc" id="L155">        this.maxDeliveryDistanceKm = maxDeliveryDistanceKm;</span>
+<span class="fc" id="L156">    }</span>
+
+    /**
+     * Returns the default maximum delivery distance for a vehicle type.
+     *
+     * @param type vehicle type
+     * @return maximum distance in kilometres
+     */
+    private static double defaultMaxDistance(DriverType type) {
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        if (type == DriverType.BICYCLE) return 5.0;</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        if (type == DriverType.MOTORCYCLE) return 20.0;</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        if (type == DriverType.CAR) return 100.0;</span>
+<span class="fc" id="L168">        return 35.0;</span>
+    }
+
+    /**
+     * Returns the default order capacity for a vehicle type.
+     *
+     * @param type vehicle type
+     * @return maximum number of items
+     */
+    private static int defaultCapacity(DriverType type) {
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        if (type == DriverType.BICYCLE) return 5;</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        if (type == DriverType.MOTORCYCLE) return 10;</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        if (type == DriverType.CAR) return 50;</span>
+<span class="fc" id="L181">        return 20;</span>
+    }
+
+    /**
+     * Returns the driver's unique identifier.
+     *
+     * @return the driver's unique identifier
+     */
+    public String getId() {
+<span class="fc" id="L190">        return id;</span>
+    }
+
+    /**
+     * Returns the driver's full name.
+     *
+     * @return the driver's name
+     */
+    public String getName() {
+<span class="fc" id="L199">        return name;</span>
+    }
+
+    /**
+     * Returns the vehicle type used by this driver.
+     *
+     * @return the driver's vehicle type
+     */
+    public DriverType getType() {
+<span class="nc" id="L208">        return type;</span>
+    }
+
+    /**
+     * Returns the distance from the restaurant.
+     *
+     * @return distance in kilometres
+     */
+    public double getDistanceFromRestaurantKm() {
+<span class="fc" id="L217">        return distanceFromRestaurantKm;</span>
+    }
+
+    /**
+     * Returns the estimated delivery time.
+     *
+     * @return estimated time in minutes
+     */
+    public double getEstimatedMinutes() {
+<span class="fc" id="L226">        return estimatedMinutes;</span>
+    }
+
+    /**
+     * Returns the current availability status of the driver.
+     *
+     * @return the driver's current status
+     */
+    public DriverStatus getStatus() {
+<span class="fc" id="L235">        return status;</span>
+    }
+
+    /**
+     * Updates the driver's availability status.
+     *
+     * @param status new driver status
+     * @throws IllegalArgumentException if status is null
+     */
+    public void setStatus(DriverStatus status) {
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        if (status == null) {</span>
+<span class="fc" id="L246">            throw new IllegalArgumentException(</span>
+                    &quot;Driver status is required&quot;);
+        }
+<span class="fc" id="L249">        this.status = status;</span>
+<span class="fc" id="L250">    }</span>
+
+    /**
+     * Returns the current battery level.
+     *
+     * @return battery percentage from 0 to 100
+     */
+    public double getBatteryPercent() {
+<span class="fc" id="L258">        return batteryPercent;</span>
+    }
+
+    /**
+     * Updates the driver's battery percentage.
+     *
+     * @param value new battery percentage, from 0 to 100
+     * @throws IllegalArgumentException if the value is outside the valid range
+     */
+    public void setBatteryPercent(double value) {
+<span class="pc bpc" id="L268" title="1 of 6 branches missed.">        if (!Double.isFinite(value) || value &lt; 0 || value &gt; 100) {</span>
+<span class="fc" id="L269">            throw new IllegalArgumentException(</span>
+                    &quot;Battery must be between 0 and 100&quot;);
+        }
+<span class="fc" id="L272">        batteryPercent = value;</span>
+<span class="fc" id="L273">    }</span>
+
+    /**
+     * Returns the maximum number of items the driver can carry.
+     *
+     * @return maximum order item count
+     */
+    public int getMaxOrderItems() {
+<span class="fc" id="L281">        return maxOrderItems;</span>
+    }
+
+    /**
+     * Returns the maximum delivery distance for this driver.
+     *
+     * @return maximum distance in kilometres
+     */
+    public double getMaxDeliveryDistanceKm() {
+<span class="pc bpc" id="L290" title="1 of 2 branches missed.">        return maxDeliveryDistanceKm &gt; 0</span>
+<span class="pc" id="L291">                ? maxDeliveryDistanceKm : defaultMaxDistance(type);</span>
+    }
+
+    /**
+     * Checks whether the driver can complete a delivery within the driver's
+     * distance, capacity, and battery constraints.
+     *
+     * &lt;p&gt;For electric vehicles, the model requires two battery percentage
+     * points per kilometre plus a 10% reserve.&lt;/p&gt;
+     *
+     * @param distanceKm delivery distance in kilometres
+     * @param itemCount number of items in the order
+     * @return {@code true} if the driver can deliver the order;
+     *         {@code false} otherwise
+     */
+    public boolean canDeliver(double distanceKm, int itemCount) {
+<span class="fc bfc" id="L307" title="All 8 branches covered.">        if (!Double.isFinite(distanceKm)</span>
+                || distanceKm &lt; 0
+                || itemCount &lt; 1
+                || itemCount &gt; maxOrderItems) {
+<span class="fc" id="L311">            return false;</span>
+        }
+
+<span class="fc bfc" id="L314" title="All 2 branches covered.">        if (distanceKm &gt; getMaxDeliveryDistanceKm()) {</span>
+<span class="fc" id="L315">            return false;</span>
+        }
+
+        // Model EV energy use at 2 percentage points per kilometre,
+        // retaining a 10% reserve.
+<span class="fc bfc" id="L320" title="All 4 branches covered.">        if (type == DriverType.ELECTRIC_VEHICLE</span>
+                &amp;&amp; batteryPercent &lt; distanceKm * 2.0 + 10.0) {
+<span class="fc" id="L322">            return false;</span>
+        }
+
+<span class="fc" id="L325">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

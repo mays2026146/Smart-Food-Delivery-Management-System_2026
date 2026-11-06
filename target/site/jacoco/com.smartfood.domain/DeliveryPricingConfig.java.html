@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DeliveryPricingConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.domain</a> &gt; <span class="el_source">DeliveryPricingConfig.java</span></div><h1>DeliveryPricingConfig.java</h1><pre class="source lang-java linenums">package com.smartfood.domain;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+
+/** Persisted delivery pricing rules configured by the manager. */
+<span class="fc" id="L11">public class DeliveryPricingConfig {</span>
+<span class="fc" id="L12">    private static final Path FILE = Path.of(&quot;data&quot;, &quot;delivery-pricing.properties&quot;);</span>
+<span class="fc" id="L13">    private double baseFee = 5.0;</span>
+<span class="fc" id="L14">    private double perKmFee = 1.5;</span>
+<span class="fc" id="L15">    private double expressSurcharge = 8.0;</span>
+<span class="fc" id="L16">    private double scheduledSurcharge = 2.0;</span>
+
+    public static DeliveryPricingConfig load() {
+<span class="fc" id="L19">        DeliveryPricingConfig config = new DeliveryPricingConfig();</span>
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">        if (!Files.exists(FILE)) { config.save(); return config; }</span>
+<span class="fc" id="L21">        Properties p = new Properties();</span>
+<span class="fc" id="L22">        try (InputStream in = Files.newInputStream(FILE)) {</span>
+<span class="fc" id="L23">            p.load(in);</span>
+<span class="fc" id="L24">            config.baseFee = nonNegative(p.getProperty(&quot;baseFee&quot;), config.baseFee);</span>
+<span class="fc" id="L25">            config.perKmFee = nonNegative(p.getProperty(&quot;perKmFee&quot;), config.perKmFee);</span>
+<span class="fc" id="L26">            config.expressSurcharge = nonNegative(p.getProperty(&quot;expressSurcharge&quot;), config.expressSurcharge);</span>
+<span class="fc" id="L27">            config.scheduledSurcharge = nonNegative(p.getProperty(&quot;scheduledSurcharge&quot;), config.scheduledSurcharge);</span>
+<span class="pc" id="L28">        } catch (IOException ex) { throw new IllegalStateException(&quot;تعذر قراءة إعدادات رسوم التوصيل&quot;, ex); }</span>
+<span class="fc" id="L29">        return config;</span>
+    }
+    private static double nonNegative(String value, double fallback) {
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">        if (value == null) return fallback;</span>
+<span class="fc" id="L33">        double n = Double.parseDouble(value);</span>
+<span class="pc bpc" id="L34" title="2 of 4 branches missed.">        if (!Double.isFinite(n) || n &lt; 0) throw new IllegalArgumentException(&quot;رسوم التوصيل يجب أن تكون أرقاماً موجبة&quot;);</span>
+<span class="fc" id="L35">        return n;</span>
+    }
+    public synchronized void save() {
+<span class="fc" id="L38">        Properties p = new Properties();</span>
+<span class="fc" id="L39">        p.setProperty(&quot;baseFee&quot;, Double.toString(baseFee)); p.setProperty(&quot;perKmFee&quot;, Double.toString(perKmFee));</span>
+<span class="fc" id="L40">        p.setProperty(&quot;expressSurcharge&quot;, Double.toString(expressSurcharge)); p.setProperty(&quot;scheduledSurcharge&quot;, Double.toString(scheduledSurcharge));</span>
+<span class="fc" id="L41">        try { Files.createDirectories(FILE.getParent()); try (OutputStream out = Files.newOutputStream(FILE)) { p.store(out, &quot;Smart Food delivery pricing - configured by manager&quot;); } }</span>
+<span class="pc" id="L42">        catch (IOException ex) { throw new IllegalStateException(&quot;تعذر حفظ إعدادات رسوم التوصيل&quot;, ex); }</span>
+<span class="fc" id="L43">    }</span>
+<span class="fc" id="L44">    public double getBaseFee(){return baseFee;} public double getPerKmFee(){return perKmFee;}</span>
+<span class="fc" id="L45">    public double getExpressSurcharge(){return expressSurcharge;} public double getScheduledSurcharge(){return scheduledSurcharge;}</span>
+<span class="fc" id="L46">    public void setBaseFee(double value){baseFee=validate(value);} public void setPerKmFee(double value){perKmFee=validate(value);}</span>
+<span class="fc" id="L47">    public void setExpressSurcharge(double value){expressSurcharge=validate(value);} public void setScheduledSurcharge(double value){scheduledSurcharge=validate(value);}</span>
+<span class="fc bfc" id="L48" title="All 4 branches covered.">    private double validate(double value){if(!Double.isFinite(value)||value&lt;0)throw new IllegalArgumentException(&quot;الرسوم لا يمكن أن تكون سالبة&quot;);return Math.round(value*100.0)/100.0;}</span>
+    public double calculateFee(OrderType type, double distanceKm) {
+<span class="fc bfc" id="L50" title="All 6 branches covered.">        if (type == null || !Double.isFinite(distanceKm) || distanceKm &lt; 0) throw new IllegalArgumentException(&quot;نوع الطلب والمسافة مطلوبان&quot;);</span>
+<span class="fc" id="L51">        double fee = baseFee + perKmFee * distanceKm;</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (type == OrderType.EXPRESS) fee += expressSurcharge;</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (type == OrderType.SCHEDULED) fee += scheduledSurcharge;</span>
+<span class="fc" id="L54">        return Math.round(fee * 100.0) / 100.0;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

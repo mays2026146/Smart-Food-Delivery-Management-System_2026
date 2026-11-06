@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DriverRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.persistence</a> &gt; <span class="el_source">DriverRepository.java</span></div><h1>DriverRepository.java</h1><pre class="source lang-java linenums">package com.smartfood.persistence;
+
+import com.smartfood.domain.Driver;
+import com.smartfood.domain.DriverType;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+
+/** Persistent storage for delivery drivers and their live availability status. */
+public class DriverRepository {
+    private final Path file;
+<span class="nc" id="L12">    public DriverRepository() { this(Path.of(&quot;data&quot;, &quot;drivers.dat&quot;)); }</span>
+<span class="fc" id="L13">    public DriverRepository(Path file) { this.file = Objects.requireNonNull(file); }</span>
+
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public synchronized List&lt;Driver&gt; findAll() {
+        try {
+<span class="fc bfc" id="L18" title="All 2 branches covered.">            if (Files.exists(file)) {</span>
+<span class="fc" id="L19">                try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(file))) {</span>
+<span class="fc" id="L20">                    Object value = in.readObject();</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">                    if (value instanceof List&lt;?&gt;) return new ArrayList&lt;&gt;((List&lt;Driver&gt;) value);</span>
+<span class="fc" id="L22">                }</span>
+            }
+<span class="nc" id="L24">        } catch (Exception ex) {</span>
+<span class="nc" id="L25">            System.err.println(&quot;Could not read drivers file: &quot; + ex.getMessage());</span>
+<span class="fc" id="L26">        }</span>
+<span class="fc" id="L27">        List&lt;Driver&gt; seeded = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L28">        seeded.add(new Driver(&quot;D01&quot;, &quot;أحمد&quot;, DriverType.BICYCLE, 1.2, 18));</span>
+<span class="fc" id="L29">        seeded.add(new Driver(&quot;D02&quot;, &quot;سامي&quot;, DriverType.MOTORCYCLE, 3.5, 12));</span>
+<span class="fc" id="L30">        seeded.add(new Driver(&quot;D03&quot;, &quot;ليث&quot;, DriverType.CAR, 2.4, 15));</span>
+<span class="fc" id="L31">        seeded.add(new Driver(&quot;D04&quot;, &quot;نور&quot;, DriverType.ELECTRIC_VEHICLE, 1.8, 10));</span>
+<span class="fc" id="L32">        saveAll(seeded);</span>
+<span class="fc" id="L33">        return seeded;</span>
+    }
+
+    public synchronized void saveAll(List&lt;Driver&gt; drivers) {
+        try {
+<span class="fc" id="L38">            Path parent = file.toAbsolutePath().getParent();</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">            if (parent != null) Files.createDirectories(parent);</span>
+<span class="fc" id="L40">            Path temp = file.resolveSibling(file.getFileName() + &quot;.tmp&quot;);</span>
+<span class="fc" id="L41">            try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(temp))) {</span>
+<span class="fc" id="L42">                out.writeObject(new ArrayList&lt;&gt;(drivers));</span>
+            }
+<span class="fc" id="L44">            try { Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }</span>
+<span class="pc" id="L45">            catch (AtomicMoveNotSupportedException ex) { Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING); }</span>
+<span class="pc" id="L46">        } catch (IOException ex) { throw new IllegalStateException(&quot;تعذر حفظ بيانات السائقين: &quot; + ex.getMessage(), ex); }</span>
+<span class="fc" id="L47">    }</span>
+
+    public synchronized void add(Driver driver) {
+<span class="fc" id="L50">        List&lt;Driver&gt; all = findAll();</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (all.stream().anyMatch(d -&gt; d.getId().equalsIgnoreCase(driver.getId())))</span>
+<span class="fc" id="L52">            throw new IllegalArgumentException(&quot;رقم السائق موجود مسبقاً&quot;);</span>
+<span class="fc" id="L53">        all.add(driver); saveAll(all);</span>
+<span class="fc" id="L54">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrdersUI.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.presentation</a> &gt; <span class="el_source">OrdersUI.java</span></div><h1>OrdersUI.java</h1><pre class="source lang-java linenums">package com.smartfood.presentation;
+
+import com.smartfood.notification.NotificationService;
+import com.smartfood.notification.EmailNotificationService;
+import com.smartfood.notification.CompositeNotificationService;
+import com.smartfood.application.OrderLifecycleService;
+import com.smartfood.application.OrderService;
+import com.smartfood.domain.*;
+import com.smartfood.exception.OrderValidationException;
+import com.smartfood.notification.ConsoleNotificationService;
+import com.smartfood.persistence.*;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.util.List;
+
+/** Customer order history and manager order-lifecycle controls. */
+public class OrdersUI extends JFrame {
+
+    private final User user;
+    private final OrderService orderService;
+    private final OrderRepository repository;
+    private final OrderStatusController statusController;
+    private final NotificationService notifications;
+    private Timer refreshTimer;
+
+    private JTable table;
+    private DefaultTableModel model;
+    private List&lt;Order&gt; visibleOrders;
+
+<span class="nc" id="L33">    private final RestaurantReviewRepository reviews =</span>
+            new RestaurantReviewRepository();
+
+    public OrdersUI(
+            User user,
+            OrderService orderService,
+<span class="nc" id="L39">            OrderRepository repository) {</span>
+
+<span class="nc" id="L41">        this.user = user;</span>
+<span class="nc" id="L42">        this.orderService = orderService;</span>
+<span class="nc" id="L43">        this.repository = repository;</span>
+
+<span class="nc" id="L45">        this.notifications = createNotificationService();</span>
+
+<span class="nc" id="L47">        this.statusController = new OrderStatusController(</span>
+                new OrderLifecycleService(notifications),
+                repository
+        );
+
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        setTitle(user.getRole() == UserRole.MANAGER</span>
+<span class="nc" id="L53">                ? &quot;سمارت فود | إدارة الطلبات&quot;</span>
+<span class="nc" id="L54">                : &quot;سمارت فود | طلباتي&quot;);</span>
+
+<span class="nc" id="L56">        setSize(1120, 650);</span>
+<span class="nc" id="L57">        setMinimumSize(new Dimension(850, 520));</span>
+<span class="nc" id="L58">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L59">        setDefaultCloseOperation(DISPOSE_ON_CLOSE);</span>
+
+<span class="nc" id="L61">        buildUI();</span>
+
+<span class="nc" id="L63">        refreshTimer = new Timer(2000, e -&gt; refreshRows());</span>
+<span class="nc" id="L64">        refreshTimer.start();</span>
+
+<span class="nc" id="L66">        addWindowListener(new java.awt.event.WindowAdapter() {</span>
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+<span class="nc" id="L69">                refreshTimer.stop();</span>
+<span class="nc" id="L70">            }</span>
+        });
+<span class="nc" id="L72">    }</span>
+
+    private void buildUI() {
+
+<span class="nc" id="L76">        JPanel root = new JPanel(new BorderLayout(0, 14));</span>
+<span class="nc" id="L77">        root.setBackground(UiStyle.CREAM);</span>
+<span class="nc" id="L78">        root.setBorder(new EmptyBorder(20, 24, 20, 24));</span>
+
+<span class="nc" id="L80">        JPanel header = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L81">        header.setBackground(UiStyle.ORANGE);</span>
+<span class="nc" id="L82">        header.setBorder(new EmptyBorder(18, 20, 18, 20));</span>
+
+<span class="nc" id="L84">        JLabel title = new JLabel(</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">                user.getRole() == UserRole.MANAGER</span>
+<span class="nc" id="L86">                        ? &quot;إدارة الطلبات&quot;</span>
+<span class="nc" id="L87">                        : &quot;طلباتي وتتبع التوصيل&quot;);</span>
+
+<span class="nc" id="L89">        title.setFont(UiStyle.TITLE);</span>
+<span class="nc" id="L90">        title.setForeground(Color.WHITE);</span>
+
+<span class="nc" id="L92">        JLabel account = new JLabel(</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">                user.getRole() == UserRole.MANAGER</span>
+<span class="nc" id="L94">                        ? &quot;وضع المدير&quot;</span>
+<span class="nc" id="L95">                        : &quot;حساب: &quot; + user.getUsername());</span>
+
+<span class="nc" id="L97">        account.setFont(UiStyle.REGULAR);</span>
+<span class="nc" id="L98">        account.setForeground(Color.WHITE);</span>
+
+<span class="nc" id="L100">        header.add(title, BorderLayout.EAST);</span>
+<span class="nc" id="L101">        header.add(account, BorderLayout.WEST);</span>
+<span class="nc" id="L102">        root.add(header, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L104">        String[] cols = {</span>
+                &quot;رقم الطلب&quot;, &quot;المطعم&quot;, &quot;نوع الطلب&quot;,
+                &quot;الإجمالي (شيكل)&quot;, &quot;الحالة&quot;, &quot;عنوان التوصيل&quot;
+        };
+
+<span class="nc" id="L109">        model = new DefaultTableModel(cols, 0) {</span>
+            @Override
+            public boolean isCellEditable(int row, int column) {
+<span class="nc" id="L112">                return false;</span>
+            }
+        };
+
+<span class="nc" id="L116">        table = new JTable(model);</span>
+<span class="nc" id="L117">        table.setFont(UiStyle.REGULAR);</span>
+<span class="nc" id="L118">        table.setRowHeight(36);</span>
+<span class="nc" id="L119">        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);</span>
+<span class="nc" id="L120">        table.getTableHeader().setFont(UiStyle.MEDIUM);</span>
+<span class="nc" id="L121">        table.getTableHeader().setBackground(UiStyle.PEACH);</span>
+
+<span class="nc" id="L123">        root.add(new JScrollPane(table), BorderLayout.CENTER);</span>
+
+<span class="nc" id="L125">        JPanel actions = new JPanel(</span>
+                new FlowLayout(FlowLayout.LEFT, 8, 0));
+<span class="nc" id="L127">        actions.setOpaque(false);</span>
+
+<span class="nc" id="L129">        JButton details = UiStyle.button(&quot;عرض التفاصيل&quot;, false);</span>
+<span class="nc" id="L130">        details.addActionListener(e -&gt; showDetails());</span>
+
+<span class="nc" id="L132">        JButton track = UiStyle.button(&quot;📍 تتبع الطلب&quot;, true);</span>
+<span class="nc" id="L133">        track.addActionListener(e -&gt; trackSelected());</span>
+
+<span class="nc" id="L135">        JButton refresh = UiStyle.button(&quot;تحديث القائمة ↻&quot;, false);</span>
+<span class="nc" id="L136">        refresh.addActionListener(e -&gt; refreshRows());</span>
+
+<span class="nc" id="L138">        actions.add(details);</span>
+<span class="nc" id="L139">        actions.add(track);</span>
+<span class="nc" id="L140">        actions.add(refresh);</span>
+
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        if (user.getRole() == UserRole.CUSTOMER) {</span>
+
+<span class="nc" id="L144">            JButton cancel = UiStyle.button(&quot;إلغاء الطلب&quot;, false);</span>
+<span class="nc" id="L145">            cancel.addActionListener(e -&gt; cancelSelected());</span>
+
+<span class="nc" id="L147">            JButton received =</span>
+<span class="nc" id="L148">                    UiStyle.button(&quot;تأكيد استلام الطلب ✓&quot;, true);</span>
+<span class="nc" id="L149">            received.addActionListener(e -&gt; confirmReceived());</span>
+
+<span class="nc" id="L151">            JButton review = UiStyle.button(&quot;تقييم المطعم ★&quot;, false);</span>
+<span class="nc" id="L152">            review.addActionListener(e -&gt; reviewSelected());</span>
+
+<span class="nc" id="L154">            actions.add(cancel);</span>
+<span class="nc" id="L155">            actions.add(received);</span>
+<span class="nc" id="L156">            actions.add(review);</span>
+
+<span class="nc" id="L158">        } else {</span>
+
+<span class="nc" id="L160">            JButton confirm = UiStyle.button(&quot;تأكيد الطلب&quot;, true);</span>
+<span class="nc" id="L161">            confirm.addActionListener(e -&gt;</span>
+<span class="nc" id="L162">                    updateStatus(</span>
+                            OrderStatus.CONFIRMED,
+                            &quot;تم تأكيد الطلب.&quot;));
+
+<span class="nc" id="L166">            JButton prepare = UiStyle.button(&quot;بدء التحضير&quot;, false);</span>
+<span class="nc" id="L167">            prepare.addActionListener(e -&gt;</span>
+<span class="nc" id="L168">                    updateStatus(</span>
+                            OrderStatus.PREPARING,
+                            &quot;تم بدء تحضير الطلب.&quot;));
+
+<span class="nc" id="L172">            JButton ready = UiStyle.button(&quot;تجهيز الطلب&quot;, false);</span>
+<span class="nc" id="L173">            ready.addActionListener(e -&gt;</span>
+<span class="nc" id="L174">                    updateStatus(</span>
+                            OrderStatus.READY,
+                            &quot;الطلب جاهز.&quot;));
+
+<span class="nc" id="L178">            JButton dispatch =</span>
+<span class="nc" id="L179">                    UiStyle.button(&quot;خرج للتوصيل 🚚&quot;, true);</span>
+<span class="nc" id="L180">            dispatch.addActionListener(e -&gt;</span>
+<span class="nc" id="L181">                    updateStatus(</span>
+                            OrderStatus.OUT_FOR_DELIVERY,
+                            &quot;خرج الطلب للتوصيل.&quot;));
+
+<span class="nc" id="L185">            actions.add(confirm);</span>
+<span class="nc" id="L186">            actions.add(prepare);</span>
+<span class="nc" id="L187">            actions.add(ready);</span>
+<span class="nc" id="L188">            actions.add(dispatch);</span>
+        }
+
+<span class="nc" id="L191">        root.add(actions, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L193">        UiStyle.rtl(root);</span>
+<span class="nc" id="L194">        setContentPane(root);</span>
+
+<span class="nc" id="L196">        refreshRows();</span>
+<span class="nc" id="L197">    }</span>
+
+    private void refreshRows() {
+
+<span class="nc" id="L201">        model.setRowCount(0);</span>
+
+<span class="nc" id="L203">        visibleOrders = OrdersViewLogic.getVisibleOrders(</span>
+<span class="nc" id="L204">                repository.findAll(),</span>
+<span class="nc" id="L205">                user.getRole(),</span>
+<span class="nc" id="L206">                user.getId()</span>
+        );
+
+<span class="nc bnc" id="L209" title="All 2 branches missed.">        for (Order order : visibleOrders) {</span>
+<span class="nc" id="L210">            model.addRow(new Object[]{</span>
+<span class="nc" id="L211">                    order.getId(),</span>
+<span class="nc" id="L212">                    UiStyle.arabicRestaurant(</span>
+<span class="nc" id="L213">                            order.getRestaurant().getName()),</span>
+<span class="nc" id="L214">                    order.getOrderType(),</span>
+<span class="nc" id="L215">                    String.format(&quot;%.2f&quot;, order.getGrandTotal()),</span>
+<span class="nc" id="L216">                    UiStyle.arabicStatus(order.getStatus()),</span>
+<span class="nc" id="L217">                    order.getDeliveryAddress().toString()</span>
+            });
+<span class="nc" id="L219">        }</span>
+<span class="nc" id="L220">    }</span>
+
+    private Order selectedOrder() {
+
+<span class="nc" id="L224">        int row = table.getSelectedRow();</span>
+
+<span class="nc bnc" id="L226" title="All 2 branches missed.">        if (row &lt; 0) {</span>
+<span class="nc" id="L227">            JOptionPane.showMessageDialog(</span>
+                    this, &quot;اختاري طلباً من القائمة أولاً.&quot;);
+<span class="nc" id="L229">            return null;</span>
+        }
+
+<span class="nc" id="L232">        int id = (Integer) model.getValueAt(</span>
+<span class="nc" id="L233">                table.convertRowIndexToModel(row), 0);</span>
+
+<span class="nc" id="L235">        return visibleOrders.stream()</span>
+<span class="nc bnc" id="L236" title="All 2 branches missed.">                .filter(order -&gt; order.getId() == id)</span>
+<span class="nc" id="L237">                .findFirst()</span>
+<span class="nc" id="L238">                .orElse(null);</span>
+    }
+
+    private void showDetails() {
+
+<span class="nc" id="L243">        Order order = selectedOrder();</span>
+<span class="nc bnc" id="L244" title="All 2 branches missed.">        if (order == null) return;</span>
+
+<span class="nc" id="L246">        StringBuilder details = new StringBuilder()</span>
+<span class="nc" id="L247">                .append(&quot;رقم الطلب: #&quot;).append(order.getId())</span>
+<span class="nc" id="L248">                .append(&quot;\nالمطعم: &quot;)</span>
+<span class="nc" id="L249">                .append(UiStyle.arabicRestaurant(</span>
+<span class="nc" id="L250">                        order.getRestaurant().getName()))</span>
+<span class="nc" id="L251">                .append(&quot;\nنوع الطلب: &quot;)</span>
+<span class="nc" id="L252">                .append(order.getOrderType())</span>
+<span class="nc" id="L253">                .append(&quot;\nالمسافة المقدرة: &quot;)</span>
+<span class="nc" id="L254">                .append(order.getDeliveryDistanceKm())</span>
+<span class="nc" id="L255">                .append(&quot; كم&quot;)</span>
+<span class="nc bnc" id="L256" title="All 2 branches missed.">                .append(order.getScheduledTime() == null</span>
+<span class="nc" id="L257">                        ? &quot;&quot;</span>
+                        : &quot;\nوقت التوصيل المجدول: &quot;
+<span class="nc" id="L259">                                + order.getScheduledTime())</span>
+<span class="nc" id="L260">                .append(&quot;\nالعنوان: &quot;)</span>
+<span class="nc" id="L261">                .append(order.getDeliveryAddress())</span>
+<span class="nc" id="L262">                .append(&quot;\n\nالأصناف:\n&quot;);</span>
+
+<span class="nc bnc" id="L264" title="All 2 branches missed.">        for (OrderItem item : order.getItems()) {</span>
+<span class="nc" id="L265">            details.append(&quot;• &quot;)</span>
+<span class="nc" id="L266">                    .append(UiStyle.arabicItem(</span>
+<span class="nc" id="L267">                            item.getMenuItem().getName()))</span>
+<span class="nc" id="L268">                    .append(&quot; × &quot;)</span>
+<span class="nc" id="L269">                    .append(item.getQuantity())</span>
+<span class="nc" id="L270">                    .append(&quot; = &quot;)</span>
+<span class="nc" id="L271">                    .append(String.format(&quot;%.2f&quot;, item.getSubtotal()))</span>
+<span class="nc" id="L272">                    .append(&quot; شيكل\n&quot;);</span>
+<span class="nc" id="L273">        }</span>
+
+<span class="nc" id="L275">        details.append(&quot;\nمجموع الطعام: &quot;)</span>
+<span class="nc" id="L276">                .append(String.format(&quot;%.2f شيكل&quot;, order.getTotal()))</span>
+<span class="nc" id="L277">                .append(&quot;\nرسوم التوصيل: &quot;)</span>
+<span class="nc" id="L278">                .append(String.format(&quot;%.2f شيكل&quot;, order.getDeliveryFee()))</span>
+<span class="nc" id="L279">                .append(&quot;\nالإجمالي النهائي: &quot;)</span>
+<span class="nc" id="L280">                .append(String.format(&quot;%.2f شيكل&quot;, order.getGrandTotal()))</span>
+<span class="nc" id="L281">                .append(&quot;\nالحالة: &quot;)</span>
+<span class="nc" id="L282">                .append(UiStyle.arabicStatus(order.getStatus()));</span>
+
+<span class="nc" id="L284">        JOptionPane.showMessageDialog(</span>
+                this,
+<span class="nc" id="L286">                details.toString(),</span>
+                &quot;تفاصيل الطلب&quot;,
+                JOptionPane.INFORMATION_MESSAGE,
+<span class="nc" id="L289">                UiStyle.image(&quot;pizza.jpg&quot;, 64, 64));</span>
+<span class="nc" id="L290">    }</span>
+
+    private void trackSelected() {
+
+<span class="nc" id="L294">        Order order = selectedOrder();</span>
+
+<span class="nc bnc" id="L296" title="All 2 branches missed.">        if (order != null) {</span>
+<span class="nc" id="L297">            new OrderTrackingUI(order, repository).setVisible(true);</span>
+        }
+<span class="nc" id="L299">    }</span>
+
+    private void cancelSelected() {
+
+<span class="nc" id="L303">        Order order = selectedOrder();</span>
+<span class="nc bnc" id="L304" title="All 2 branches missed.">        if (order == null) return;</span>
+
+<span class="nc bnc" id="L306" title="All 2 branches missed.">        if (JOptionPane.showConfirmDialog(</span>
+                this,
+<span class="nc" id="L308">                &quot;متأكدة إنك بدك تلغي الطلب #&quot; + order.getId() + &quot;؟&quot;,</span>
+                &quot;تأكيد الإلغاء&quot;,
+                JOptionPane.YES_NO_OPTION)
+                != JOptionPane.YES_OPTION) {
+<span class="nc" id="L312">            return;</span>
+        }
+
+        try {
+<span class="nc" id="L316">            orderService.cancelOrder(order.getId());</span>
+
+<span class="nc" id="L318">            notifications.notifyCustomer(</span>
+                    order,
+<span class="nc" id="L320">                    &quot;تم إلغاء الطلب #&quot; + order.getId()</span>
+                            + &quot; بناءً على طلب العميل.&quot;
+            );
+
+<span class="nc" id="L324">            refreshRows();</span>
+
+<span class="nc" id="L326">            JOptionPane.showMessageDialog(</span>
+                    this, &quot;تم إلغاء الطلب وحفظ التغيير.&quot;);
+
+<span class="nc" id="L329">        } catch (OrderValidationException ex) {</span>
+<span class="nc" id="L330">            JOptionPane.showMessageDialog(</span>
+                    this,
+                    &quot;لا يمكن إلغاء الطلب إلا إذا كانت حالته قيد الانتظار.&quot;,
+                    &quot;تعذّر الإلغاء&quot;,
+                    JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L335">        }</span>
+<span class="nc" id="L336">    }</span>
+
+    private void confirmReceived() {
+
+<span class="nc" id="L340">        Order order = selectedOrder();</span>
+<span class="nc bnc" id="L341" title="All 2 branches missed.">        if (order == null) return;</span>
+
+<span class="nc bnc" id="L343" title="All 2 branches missed.">        if (order.getStatus() != OrderStatus.OUT_FOR_DELIVERY) {</span>
+<span class="nc" id="L344">            JOptionPane.showMessageDialog(</span>
+                    this,
+                    &quot;زر تأكيد الاستلام يتاح عندما تكون حالة الطلب: في الطريق.&quot;);
+<span class="nc" id="L347">            return;</span>
+        }
+
+<span class="nc bnc" id="L350" title="All 2 branches missed.">        if (JOptionPane.showConfirmDialog(</span>
+                this,
+<span class="nc" id="L352">                &quot;هل استلمت الطلب #&quot; + order.getId() + &quot; فعلياً؟&quot;,</span>
+                &quot;تأكيد الاستلام&quot;,
+                JOptionPane.YES_NO_OPTION)
+                != JOptionPane.YES_OPTION) {
+<span class="nc" id="L356">            return;</span>
+        }
+
+        try {
+<span class="nc" id="L360">            statusController.changeStatus(</span>
+                    order, OrderStatus.DELIVERED);
+
+<span class="nc" id="L363">            releaseAssignedDriver(order.getId());</span>
+<span class="nc" id="L364">            refreshRows();</span>
+
+<span class="nc" id="L366">            JOptionPane.showMessageDialog(</span>
+                    this, &quot;تم تسجيل استلام الطلب. شكراً إلك!&quot;);
+
+<span class="nc" id="L369">        } catch (RuntimeException ex) {</span>
+<span class="nc" id="L370">            JOptionPane.showMessageDialog(</span>
+                    this,
+<span class="nc" id="L372">                    &quot;تعذر تأكيد الاستلام: &quot; + ex.getMessage(),</span>
+                    &quot;خطأ&quot;,
+                    JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L375">        }</span>
+<span class="nc" id="L376">    }</span>
+
+    private void releaseAssignedDriver(int orderId) {
+
+<span class="nc" id="L380">        DriverAssignmentRepository assignments =</span>
+                new DriverAssignmentRepository();
+
+<span class="nc" id="L383">        String driverId = assignments.findDriverId(orderId)</span>
+<span class="nc" id="L384">                .orElse(null);</span>
+
+<span class="nc bnc" id="L386" title="All 2 branches missed.">        if (driverId == null) return;</span>
+
+<span class="nc" id="L388">        DriverRepository drivers = new DriverRepository();</span>
+<span class="nc" id="L389">        List&lt;Driver&gt; all = drivers.findAll();</span>
+
+<span class="nc bnc" id="L391" title="All 2 branches missed.">        for (Driver driver : all) {</span>
+<span class="nc bnc" id="L392" title="All 2 branches missed.">            if (driver.getId().equals(driverId)) {</span>
+<span class="nc" id="L393">                driver.setStatus(DriverStatus.AVAILABLE);</span>
+            }
+<span class="nc" id="L395">        }</span>
+
+<span class="nc" id="L397">        drivers.saveAll(all);</span>
+<span class="nc" id="L398">        assignments.remove(orderId);</span>
+<span class="nc" id="L399">    }</span>
+
+    private void reviewSelected() {
+
+<span class="nc" id="L403">        Order order = selectedOrder();</span>
+<span class="nc bnc" id="L404" title="All 2 branches missed.">        if (order == null) return;</span>
+
+<span class="nc bnc" id="L406" title="All 2 branches missed.">        if (user.getRole() != UserRole.CUSTOMER) return;</span>
+
+<span class="nc" id="L408">        RestaurantReviewUI.writeReview(</span>
+                this, user, order, reviews);
+<span class="nc" id="L410">    }</span>
+
+    private void updateStatus(
+            OrderStatus status, String message) {
+
+<span class="nc" id="L415">        Order order = selectedOrder();</span>
+<span class="nc bnc" id="L416" title="All 2 branches missed.">        if (order == null) return;</span>
+
+        try {
+<span class="nc" id="L419">            System.out.println(</span>
+                    &quot;Notification service: &quot;
+<span class="nc" id="L421">                            + notifications.getClass().getName());</span>
+
+<span class="nc" id="L423">            System.out.println(</span>
+                    &quot;Changing status: &quot;
+<span class="nc" id="L425">                            + order.getStatus() + &quot; -&gt; &quot; + status);</span>
+
+<span class="nc" id="L427">            statusController.changeStatus(order, status);</span>
+<span class="nc" id="L428">            refreshRows();</span>
+
+<span class="nc" id="L430">            JOptionPane.showMessageDialog(this, message);</span>
+
+<span class="nc" id="L432">        } catch (RuntimeException ex) {</span>
+<span class="nc" id="L433">            JOptionPane.showMessageDialog(</span>
+                    this,
+<span class="nc" id="L435">                    &quot;تعذّر تغيير الحالة: &quot; + ex.getMessage(),</span>
+                    &quot;حالة غير مسموحة&quot;,
+                    JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L438">        }</span>
+<span class="nc" id="L439">    }</span>
+
+    private static NotificationService createNotificationService() {
+
+<span class="nc" id="L443">        ConsoleNotificationService console =</span>
+                new ConsoleNotificationService();
+
+<span class="nc" id="L446">        String username = System.getenv(&quot;EMAIL_USERNAME&quot;);</span>
+<span class="nc" id="L447">        String password = System.getenv(&quot;EMAIL_PASSWORD&quot;);</span>
+
+<span class="nc bnc" id="L449" title="All 6 branches missed.">        if (username == null || username.isBlank()</span>
+<span class="nc bnc" id="L450" title="All 2 branches missed.">                || password == null || password.isBlank()) {</span>
+
+<span class="nc" id="L452">            System.out.println(</span>
+                    &quot;Email is not configured. Using console notifications.&quot;);
+
+<span class="nc" id="L455">            return console;</span>
+        }
+
+        try {
+<span class="nc" id="L459">            return new CompositeNotificationService(</span>
+                    console,
+<span class="nc" id="L461">                    EmailNotificationService.fromEnvironment()</span>
+            );
+
+<span class="nc" id="L464">        } catch (Exception ex) {</span>
+<span class="nc" id="L465">            System.err.println(</span>
+<span class="nc" id="L466">                    &quot;Email configuration error: &quot; + ex.getMessage());</span>
+
+<span class="nc" id="L468">            return console;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

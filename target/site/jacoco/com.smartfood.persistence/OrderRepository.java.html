@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.persistence</a> &gt; <span class="el_source">OrderRepository.java</span></div><h1>OrderRepository.java</h1><pre class="source lang-java linenums">
+package com.smartfood.persistence;
+
+import com.smartfood.domain.Order;
+
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Repository for orders.
+ * Supports in-memory storage for tests and file-backed storage
+ * for the application, with automatic reload before each operation.
+ */
+public class OrderRepository {
+
+<span class="pc" id="L22">    private final List&lt;Order&gt; orders = new ArrayList&lt;&gt;();</span>
+    private final Path storageFile;
+<span class="pc" id="L24">    private int nextId = 1;</span>
+
+    /** Creates an in-memory repository (useful for isolated unit tests). */
+<span class="fc" id="L27">    public OrderRepository() {</span>
+<span class="fc" id="L28">        this.storageFile = null;</span>
+<span class="fc" id="L29">    }</span>
+
+    /** Creates a file-backed repository. */
+<span class="nc" id="L32">    public OrderRepository(Path storageFile) {</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        if (storageFile == null) {</span>
+<span class="nc" id="L34">            throw new IllegalArgumentException(&quot;Storage file is required.&quot;);</span>
+        }
+
+<span class="nc" id="L37">        this.storageFile = storageFile;</span>
+<span class="nc" id="L38">        loadFromDisk();</span>
+<span class="nc" id="L39">    }</span>
+
+    /** Saves or updates an order. */
+    public synchronized Order save(Order order) {
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">        if (order == null) {</span>
+<span class="nc" id="L44">            throw new IllegalArgumentException(&quot;Order is required.&quot;);</span>
+        }
+
+<span class="fc" id="L47">        loadFromDisk();</span>
+
+<span class="fc" id="L49">        int existingIndex = -1;</span>
+
+<span class="pc bfc" id="L51" title="All 2 branches covered.">        for (int i = 0; i &lt; orders.size(); i++) {</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            if (orders.get(i).getId() == order.getId()) {</span>
+<span class="fc" id="L53">                existingIndex = i;</span>
+<span class="fc" id="L54">                break;</span>
+            }
+        }
+
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (existingIndex &gt;= 0) {</span>
+<span class="fc" id="L59">            orders.set(existingIndex, order);</span>
+        } else {
+<span class="fc" id="L61">            orders.add(order);</span>
+        }
+
+<span class="fc" id="L64">        nextId = Math.max(nextId, order.getId() + 1);</span>
+
+<span class="fc" id="L66">        persistToDisk();</span>
+
+<span class="fc" id="L68">        return order;</span>
+    }
+
+    /** Generates the next order ID. */
+    public synchronized int nextId() {
+<span class="fc" id="L73">        loadFromDisk();</span>
+<span class="fc" id="L74">        return nextId++;</span>
+    }
+
+    /** Finds an order by ID. */
+    public synchronized Optional&lt;Order&gt; findById(int id) {
+<span class="fc" id="L79">        loadFromDisk();</span>
+
+<span class="fc" id="L81">        return orders.stream()</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">                .filter(order -&gt; order.getId() == id)</span>
+<span class="fc" id="L83">                .findFirst();</span>
+    }
+
+    /** Returns all orders. */
+    public synchronized List&lt;Order&gt; findAll() {
+<span class="nc" id="L88">        loadFromDisk();</span>
+<span class="nc" id="L89">        return new ArrayList&lt;&gt;(orders);</span>
+    }
+
+    /** Reloads orders from disk and updates the next ID. */
+    @SuppressWarnings(&quot;unchecked&quot;)
+    private void loadFromDisk() {
+
+        // In-memory repository: no disk reload needed.
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        if (storageFile == null) {</span>
+<span class="fc" id="L98">            return;</span>
+        }
+
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        if (!Files.exists(storageFile)) {</span>
+<span class="nc" id="L102">            orders.clear();</span>
+<span class="nc" id="L103">            nextId = 1;</span>
+<span class="nc" id="L104">            return;</span>
+        }
+
+        try {
+<span class="nc" id="L108">            Path parent = storageFile.toAbsolutePath().getParent();</span>
+
+<span class="nc bnc" id="L110" title="All 2 branches missed.">            if (parent != null) {</span>
+<span class="nc" id="L111">                Files.createDirectories(parent);</span>
+            }
+
+<span class="nc" id="L114">            try (ObjectInputStream input =</span>
+<span class="nc" id="L115">                         new ObjectInputStream(Files.newInputStream(storageFile))) {</span>
+
+<span class="nc" id="L117">                Object saved = input.readObject();</span>
+
+<span class="nc bnc" id="L119" title="All 2 branches missed.">                if (!(saved instanceof List&lt;?&gt;)) {</span>
+<span class="nc" id="L120">                    throw new IOException(</span>
+                            &quot;Saved orders file has an unexpected format.&quot;
+                    );
+                }
+
+<span class="nc" id="L125">                orders.clear();</span>
+<span class="nc" id="L126">                orders.addAll((List&lt;Order&gt;) saved);</span>
+
+<span class="nc" id="L128">                nextId = orders.stream()</span>
+<span class="nc" id="L129">                        .mapToInt(Order::getId)</span>
+<span class="nc" id="L130">                        .max()</span>
+<span class="nc" id="L131">                        .orElse(0) + 1;</span>
+            }
+
+<span class="nc" id="L134">        } catch (IOException | ClassNotFoundException | ClassCastException ex) {</span>
+<span class="nc" id="L135">            throw new IllegalStateException(</span>
+                    &quot;Could not load saved orders from &quot;
+<span class="nc" id="L137">                            + storageFile.toAbsolutePath(),</span>
+                    ex
+            );
+<span class="nc" id="L140">        }</span>
+<span class="nc" id="L141">    }</span>
+
+    /** Persists orders to disk. */
+    private void persistToDisk() {
+
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">        if (storageFile == null) {</span>
+<span class="fc" id="L147">            return;</span>
+        }
+
+        try {
+<span class="nc" id="L151">            Path absoluteFile = storageFile.toAbsolutePath();</span>
+<span class="nc" id="L152">            Path parent = absoluteFile.getParent();</span>
+
+<span class="nc bnc" id="L154" title="All 2 branches missed.">            if (parent != null) {</span>
+<span class="nc" id="L155">                Files.createDirectories(parent);</span>
+            }
+
+<span class="nc" id="L158">            try (ObjectOutputStream output =</span>
+<span class="nc" id="L159">                         new ObjectOutputStream(Files.newOutputStream(absoluteFile))) {</span>
+
+<span class="nc" id="L161">                output.writeObject(new ArrayList&lt;&gt;(orders));</span>
+            }
+
+<span class="nc" id="L164">        } catch (IOException ex) {</span>
+<span class="nc" id="L165">            throw new IllegalStateException(</span>
+                    &quot;Could not save orders to &quot;
+<span class="nc" id="L167">                            + storageFile.toAbsolutePath(),</span>
+                    ex
+            );
+<span class="nc" id="L170">        }</span>
+<span class="nc" id="L171">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RestaurantUI.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.presentation</a> &gt; <span class="el_source">RestaurantUI.java</span></div><h1>RestaurantUI.java</h1><pre class="source lang-java linenums">package com.smartfood.presentation;
+
+import com.smartfood.application.OrderService;
+import com.smartfood.application.RestaurantService;
+import com.smartfood.domain.Restaurant;
+import com.smartfood.domain.User;
+import com.smartfood.domain.UserRole;
+import com.smartfood.persistence.OrderRepository;
+import com.smartfood.persistence.RestaurantRepository;
+import com.smartfood.persistence.RestaurantReviewRepository;
+import com.smartfood.notification.InAppNotificationService;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.nio.file.Path;
+import java.util.List;
+
+/** Arabic restaurant catalogue screen. */
+public class RestaurantUI extends JFrame {
+    private final RestaurantService restaurantService;
+    private final User customer;
+    private final OrderRepository orderRepository;
+    private final OrderService orderService;
+
+<span class="nc" id="L26">    public RestaurantUI() { this(new User(1, &quot;customer&quot;, &quot;1234&quot;, UserRole.CUSTOMER)); }</span>
+
+<span class="nc" id="L28">    public RestaurantUI(User customer) {</span>
+<span class="nc" id="L29">        this.customer = customer;</span>
+<span class="nc" id="L30">        RestaurantRepository restaurantRepository = new RestaurantRepository(Path.of(&quot;data&quot;, &quot;restaurants.dat&quot;));</span>
+<span class="nc" id="L31">        restaurantService = new RestaurantService(restaurantRepository);</span>
+<span class="nc" id="L32">        orderRepository = new OrderRepository(Path.of(&quot;data&quot;, &quot;orders.dat&quot;));</span>
+<span class="nc" id="L33">        orderService = new OrderService(orderRepository);</span>
+<span class="nc" id="L34">        setTitle(&quot;سمارت فود | المطاعم&quot;);</span>
+<span class="nc" id="L35">        setSize(1050, 720); setMinimumSize(new Dimension(850, 620));</span>
+<span class="nc" id="L36">        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); setLocationRelativeTo(null);</span>
+<span class="nc" id="L37">        buildUI();</span>
+<span class="nc" id="L38">    }</span>
+
+    private void buildUI() {
+<span class="nc" id="L41">        JPanel root = new JPanel(new BorderLayout()); root.setBackground(UiStyle.CREAM);</span>
+<span class="nc" id="L42">        JPanel header = new JPanel(new BorderLayout(20, 0));</span>
+<span class="nc" id="L43">        header.setBackground(UiStyle.ORANGE); header.setBorder(new EmptyBorder(20, 28, 20, 28));</span>
+<span class="nc" id="L44">        JLabel brand = new JLabel(&quot;🍴  SMART FOOD  |  نظام توصيل الطعام&quot;);</span>
+<span class="nc" id="L45">        brand.setFont(new Font(&quot;Tahoma&quot;, Font.BOLD, 22)); brand.setForeground(Color.WHITE);</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        JLabel account = new JLabel((customer.getRole() == UserRole.MANAGER ? &quot;مدير النظام&quot; : &quot;مرحباً، &quot; + customer.getUsername()) + &quot;   ◉&quot;);</span>
+<span class="nc" id="L47">        account.setFont(UiStyle.MEDIUM); account.setForeground(Color.WHITE);</span>
+<span class="nc" id="L48">        header.add(brand, BorderLayout.WEST); header.add(account, BorderLayout.EAST);</span>
+<span class="nc" id="L49">        root.add(header, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L51">        JPanel body = new JPanel(new BorderLayout(0, 16)); body.setBackground(UiStyle.CREAM);</span>
+<span class="nc" id="L52">        body.setBorder(new EmptyBorder(25, 32, 25, 32));</span>
+<span class="nc" id="L53">        JPanel titlePanel = new JPanel(new BorderLayout()); titlePanel.setOpaque(false);</span>
+<span class="nc" id="L54">        JLabel title = new JLabel(&quot;المطاعم المتاحة&quot;); title.setFont(UiStyle.TITLE); title.setForeground(UiStyle.INK);</span>
+<span class="nc" id="L55">        JLabel subtitle = new JLabel(&quot;اختاري مطعمك المفضل واطلبي وجبتك بسهولة&quot;); subtitle.setFont(UiStyle.REGULAR); subtitle.setForeground(UiStyle.MUTED);</span>
+<span class="nc" id="L56">        JPanel titleStack = new JPanel(); titleStack.setOpaque(false); titleStack.setLayout(new BoxLayout(titleStack, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L57">        titleStack.add(title); titleStack.add(Box.createVerticalStrut(5)); titleStack.add(subtitle);</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">        JButton orders = UiStyle.button(customer.getRole() == UserRole.MANAGER ? &quot;إدارة الطلبات&quot; : &quot;طلباتي  ☰&quot;, false);</span>
+<span class="nc" id="L59">        orders.addActionListener(e -&gt; new OrdersUI(customer, orderService, orderRepository).setVisible(true));</span>
+<span class="nc" id="L60">        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0)); actions.setOpaque(false);</span>
+<span class="nc" id="L61">        actions.add(orders);</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        if (customer.getRole() == UserRole.CUSTOMER) {</span>
+<span class="nc" id="L63">            InAppNotificationService notificationService = new InAppNotificationService();</span>
+<span class="nc" id="L64">            JButton notifications = UiStyle.button(&quot;🔔 الإشعارات (&quot; + notificationService.unreadCount(customer.getUsername()) + &quot;)&quot;, true);</span>
+<span class="nc" id="L65">            notifications.addActionListener(e -&gt; {</span>
+<span class="nc" id="L66">                CustomerNotificationsUI inbox = new CustomerNotificationsUI(customer);</span>
+<span class="nc" id="L67">                inbox.addWindowListener(new java.awt.event.WindowAdapter() {</span>
+                    @Override public void windowClosed(java.awt.event.WindowEvent event) {
+<span class="nc" id="L69">                        notifications.setText(&quot;🔔 الإشعارات (&quot; + notificationService.unreadCount(customer.getUsername()) + &quot;)&quot;);</span>
+<span class="nc" id="L70">                    }</span>
+                });
+<span class="nc" id="L72">                inbox.setVisible(true);</span>
+<span class="nc" id="L73">            });</span>
+<span class="nc" id="L74">            actions.add(notifications);</span>
+<span class="nc" id="L75">            javax.swing.Timer notificationCounterTimer = new javax.swing.Timer(2500, e -&gt;</span>
+<span class="nc" id="L76">                    notifications.setText(&quot;🔔 الإشعارات (&quot; + notificationService.unreadCount(customer.getUsername()) + &quot;)&quot;));</span>
+<span class="nc" id="L77">            notificationCounterTimer.start();</span>
+<span class="nc" id="L78">            addWindowListener(new java.awt.event.WindowAdapter() {</span>
+<span class="nc" id="L79">                @Override public void windowClosed(java.awt.event.WindowEvent event) { notificationCounterTimer.stop(); }</span>
+            });
+        }
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        if (customer.getRole() == UserRole.MANAGER) {</span>
+<span class="nc" id="L83">            JButton operations = UiStyle.button(&quot;لوحة المدير والعمليات ⚙&quot;, true);</span>
+<span class="nc" id="L84">            operations.addActionListener(e -&gt; new OperationsUI(customer).setVisible(true));</span>
+<span class="nc" id="L85">            actions.add(operations);</span>
+        }
+<span class="nc" id="L87">        titlePanel.add(titleStack, BorderLayout.EAST); titlePanel.add(actions, BorderLayout.WEST);</span>
+<span class="nc" id="L88">        body.add(titlePanel, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L90">        JPanel cards = new JPanel(new GridLayout(0, 2, 18, 18)); cards.setBackground(UiStyle.CREAM);</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        List&lt;Restaurant&gt; restaurants = customer.getRole() == UserRole.MANAGER</span>
+<span class="nc" id="L92">                ? restaurantService.getAllRestaurants()</span>
+<span class="nc" id="L93">                : restaurantService.getAvailableRestaurants();</span>
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        for (Restaurant restaurant : restaurants) cards.add(createCard(restaurant));</span>
+<span class="nc" id="L95">        JScrollPane scroll = new JScrollPane(cards); scroll.setBorder(null); scroll.getVerticalScrollBar().setUnitIncrement(18);</span>
+<span class="nc" id="L96">        body.add(scroll, BorderLayout.CENTER);</span>
+<span class="nc" id="L97">        JLabel footer = new JLabel(&quot;  طازج، سريع، وبوصلك لعندك ♥&quot;); footer.setFont(UiStyle.REGULAR); footer.setForeground(UiStyle.MUTED);</span>
+<span class="nc" id="L98">        body.add(footer, BorderLayout.SOUTH);</span>
+<span class="nc" id="L99">        root.add(body, BorderLayout.CENTER); UiStyle.rtl(root); setContentPane(root);</span>
+<span class="nc" id="L100">    }</span>
+
+    private JPanel createCard(Restaurant restaurant) {
+<span class="nc" id="L103">        JPanel card = new JPanel(new BorderLayout(14, 0)); card.setBackground(Color.WHITE);</span>
+<span class="nc" id="L104">        card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(245, 211, 184)), new EmptyBorder(14, 14, 14, 14)));</span>
+<span class="nc" id="L105">        card.setPreferredSize(new Dimension(420, 315));</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">        String image = restaurant.getName().contains(&quot;Burger&quot;) ? &quot;burger.jpg&quot; : &quot;pizza-house.jpg&quot;;</span>
+<span class="nc" id="L107">        JLabel photo = new JLabel(UiStyle.image(image, 155, 155)); photo.setPreferredSize(new Dimension(155, 155));</span>
+<span class="nc" id="L108">        card.add(photo, BorderLayout.WEST);</span>
+<span class="nc" id="L109">        JPanel info = new JPanel(); info.setOpaque(false); info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L110">        JLabel name = new JLabel(UiStyle.arabicRestaurant(restaurant.getName())); name.setFont(new Font(&quot;Tahoma&quot;, Font.BOLD, 20)); name.setForeground(UiStyle.ORANGE_DARK);</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        JLabel status = new JLabel(restaurant.isOpen() ? &quot;● مفتوح الآن&quot; : &quot;● مغلق حالياً&quot;);</span>
+<span class="nc" id="L112">        status.setFont(UiStyle.MEDIUM);</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        status.setForeground(restaurant.isOpen() ? UiStyle.GREEN : new Color(180, 55, 45));</span>
+<span class="nc" id="L114">        JLabel count = new JLabel(restaurant.getAvailableMenuItems().size() + &quot; أصناف متاحة&quot;); count.setFont(UiStyle.REGULAR); count.setForeground(UiStyle.MUTED);</span>
+<span class="nc" id="L115">        RestaurantReviewRepository reviewRepository = new RestaurantReviewRepository();</span>
+<span class="nc" id="L116">        int reviewCount = reviewRepository.countForRestaurant(restaurant.getId());</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">        JLabel rating = new JLabel(reviewCount == 0 ? &quot;★ لا توجد تقييمات بعد&quot; : String.format(&quot;★ %.1f/5 (%d تقييم)&quot;, reviewRepository.averageRating(restaurant.getId()), reviewCount));</span>
+<span class="nc" id="L118">        rating.setFont(UiStyle.MEDIUM); rating.setForeground(UiStyle.ORANGE_DARK);</span>
+<span class="nc bnc" id="L119" title="All 2 branches missed.">        JLabel zone = new JLabel(&quot;التوصيل: &quot; + (restaurant.getDeliveryZone().equalsIgnoreCase(&quot;Nablus&quot;) ? &quot;نابلس&quot; : restaurant.getDeliveryZone())); zone.setFont(UiStyle.REGULAR); zone.setForeground(UiStyle.MUTED);</span>
+<span class="nc" id="L120">        JLabel minimum = new JLabel(String.format(&quot;الحد الأدنى: %.2f شيكل&quot;, restaurant.getMinimumOrderValue())); minimum.setFont(UiStyle.REGULAR); minimum.setForeground(UiStyle.MUTED);</span>
+<span class="nc" id="L121">        JButton view = UiStyle.button(&quot;عرض القائمة  ←&quot;, true); view.setAlignmentX(Component.RIGHT_ALIGNMENT);</span>
+<span class="nc" id="L122">        view.setEnabled(restaurant.isOpen());</span>
+       
+<span class="nc" id="L124">        view.addActionListener(e -&gt;</span>
+<span class="nc" id="L125">        new OrderUI(customer, restaurant, orderService, orderRepository).setVisible(true)</span>
+    );
+<span class="nc" id="L127">        info.add(name); info.add(Box.createVerticalStrut(9)); info.add(status); info.add(Box.createVerticalStrut(7));</span>
+<span class="nc" id="L128">        info.add(count); info.add(Box.createVerticalStrut(4)); info.add(rating); info.add(Box.createVerticalStrut(4)); info.add(zone); info.add(Box.createVerticalStrut(4)); info.add(minimum);</span>
+<span class="nc" id="L129">        info.add(Box.createVerticalStrut(12));</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        if (customer.getRole() == UserRole.MANAGER) {</span>
+<span class="nc" id="L131">            JButton menuManagement = UiStyle.button(&quot;إدارة الوجبات والأسعار&quot;, false);</span>
+<span class="nc" id="L132">            menuManagement.setAlignmentX(Component.RIGHT_ALIGNMENT);</span>
+<span class="nc" id="L133">            menuManagement.addActionListener(e -&gt; {</span>
+<span class="nc" id="L134">                MenuManagementUI menuUI = new MenuManagementUI(restaurant);</span>
+<span class="nc" id="L135">                menuUI.addWindowListener(new java.awt.event.WindowAdapter() {</span>
+                    @Override public void windowClosed(java.awt.event.WindowEvent event) {
+<span class="nc" id="L137">                        new RestaurantUI(customer).setVisible(true);</span>
+<span class="nc" id="L138">                    }</span>
+                });
+<span class="nc" id="L140">                menuUI.setVisible(true);</span>
+<span class="nc" id="L141">                dispose();</span>
+<span class="nc" id="L142">            });</span>
+<span class="nc" id="L143">            info.add(menuManagement);</span>
+<span class="nc" id="L144">            info.add(Box.createVerticalStrut(8));</span>
+<span class="nc bnc" id="L145" title="All 4 branches missed.">            JButton toggle = UiStyle.button(restaurant.isOpen() ? &quot;إغلاق المطعم&quot; : &quot;فتح المطعم&quot;, !restaurant.isOpen());</span>
+<span class="nc" id="L146">            toggle.setAlignmentX(Component.RIGHT_ALIGNMENT);</span>
+<span class="nc" id="L147">            toggle.addActionListener(e -&gt; {</span>
+<span class="nc bnc" id="L148" title="All 2 branches missed.">                boolean newState = !restaurant.isOpen();</span>
+<span class="nc" id="L149">                boolean saved = restaurantService.setRestaurantOpen(restaurant.getId(), newState);</span>
+<span class="nc bnc" id="L150" title="All 2 branches missed.">                if (saved) {</span>
+<span class="nc" id="L151">                    JOptionPane.showMessageDialog(this,</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">                            newState ? &quot;تم فتح المطعم، وسيظهر الآن للعملاء.&quot; : &quot;تم إغلاق المطعم، ولن يظهر للعملاء.&quot;,</span>
+                            &quot;تم تحديث حالة المطعم&quot;, JOptionPane.INFORMATION_MESSAGE);
+<span class="nc bnc" id="L154" title="All 2 branches missed.">                    new InAppNotificationService().notifyAllCustomers(&quot;تحديث المطعم&quot;, &quot;تم &quot; + (newState ? &quot;فتح&quot; : &quot;إغلاق&quot;) + &quot; مطعم &quot; + UiStyle.arabicRestaurant(restaurant.getName()) + &quot; من إدارة النظام.&quot;);</span>
+<span class="nc" id="L155">                    buildUI();</span>
+<span class="nc" id="L156">                    revalidate();</span>
+<span class="nc" id="L157">                    repaint();</span>
+                }
+<span class="nc" id="L159">            });</span>
+<span class="nc" id="L160">            info.add(toggle);</span>
+<span class="nc" id="L161">            info.add(Box.createVerticalStrut(8));</span>
+        }
+<span class="nc" id="L163">        JButton showReviews = UiStyle.button(&quot;عرض التقييمات ★&quot;, false);</span>
+<span class="nc" id="L164">        showReviews.setAlignmentX(Component.RIGHT_ALIGNMENT);</span>
+<span class="nc" id="L165">        showReviews.addActionListener(e -&gt; RestaurantReviewUI.showReviews(this, restaurant, reviewRepository));</span>
+<span class="nc" id="L166">        info.add(showReviews); info.add(Box.createVerticalStrut(7));</span>
+<span class="nc" id="L167">        info.add(view); card.add(info, BorderLayout.CENTER);</span>
+<span class="nc" id="L168">        return card;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

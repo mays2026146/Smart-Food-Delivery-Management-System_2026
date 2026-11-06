@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RestaurantReviewRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.persistence</a> &gt; <span class="el_source">RestaurantReviewRepository.java</span></div><h1>RestaurantReviewRepository.java</h1><pre class="source lang-java linenums">package com.smartfood.persistence;
+
+import com.smartfood.domain.RestaurantReview;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.Base64;
+import java.util.stream.Collectors;
+
+/** File-backed restaurant review repository. One review is allowed per order. */
+public class RestaurantReviewRepository {
+    private final Path file;
+<span class="nc" id="L15">    public RestaurantReviewRepository(){this(Path.of(&quot;data&quot;, &quot;restaurant-reviews.tsv&quot;));}</span>
+<span class="fc" id="L16">    public RestaurantReviewRepository(Path file){this.file=Objects.requireNonNull(file);}</span>
+    public synchronized void save(RestaurantReview review){
+<span class="fc" id="L18">        List&lt;RestaurantReview&gt; all=readAll();</span>
+<span class="fc bfc" id="L19" title="All 4 branches covered.">        if(all.stream().anyMatch(r-&gt;r.getOrderId()==review.getOrderId())) throw new IllegalStateException(&quot;تم تقييم هذا الطلب مسبقاً&quot;);</span>
+<span class="fc" id="L20">        all.add(review); writeAll(all);</span>
+<span class="fc" id="L21">    }</span>
+<span class="nc bnc" id="L22" title="All 2 branches missed.">    public synchronized boolean hasReviewForOrder(int orderId){return readAll().stream().anyMatch(r-&gt;r.getOrderId()==orderId);}</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">    public synchronized List&lt;RestaurantReview&gt; findByRestaurant(int restaurantId){return readAll().stream().filter(r-&gt;r.getRestaurantId()==restaurantId).sorted(Comparator.comparing(RestaurantReview::getCreatedAt).reversed()).collect(Collectors.toList());}</span>
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">    public synchronized double averageRating(int restaurantId){List&lt;RestaurantReview&gt; r=findByRestaurant(restaurantId);return r.isEmpty()?0.0:r.stream().mapToInt(RestaurantReview::getRating).average().orElse(0.0);}</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">    public synchronized int countForRestaurant(int restaurantId){return (int)readAll().stream().filter(r-&gt;r.getRestaurantId()==restaurantId).count();}</span>
+<span class="nc" id="L26">    public synchronized List&lt;RestaurantReview&gt; findAll(){return readAll();}</span>
+    private List&lt;RestaurantReview&gt; readAll(){
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        List&lt;RestaurantReview&gt; out=new ArrayList&lt;&gt;(); if(!Files.exists(file))return out;</span>
+<span class="pc bpc" id="L29" title="2 of 6 branches missed.">        try{for(String line:Files.readAllLines(file,StandardCharsets.UTF_8)){if(line.isBlank())continue;String[] p=line.split(&quot;\\t&quot;,-1);if(p.length!=8)continue;try{out.add(new RestaurantReview(Integer.parseInt(p[0]),Integer.parseInt(p[1]),dec(p[2]),dec(p[3]),Integer.parseInt(p[4]),dec(p[5]),LocalDateTime.parse(p[6]+&quot;T&quot;+p[7])));}catch(RuntimeException ignored){}}}</span>
+<span class="pc" id="L30">        catch(IOException ex){throw new IllegalStateException(&quot;تعذرت قراءة تقييمات المطاعم&quot;,ex);} return out;</span>
+    }
+    private void writeAll(List&lt;RestaurantReview&gt; reviews){
+<span class="pc bpc" id="L33" title="1 of 4 branches missed.">        try{Path parent=file.toAbsolutePath().getParent();if(parent!=null)Files.createDirectories(parent);List&lt;String&gt; lines=new ArrayList&lt;&gt;();for(RestaurantReview r:reviews){String[] dt=r.getCreatedAt().toString().split(&quot;T&quot;,2);lines.add(r.getOrderId()+&quot;\t&quot;+r.getRestaurantId()+&quot;\t&quot;+enc(r.getRestaurantName())+&quot;\t&quot;+enc(r.getCustomerUsername())+&quot;\t&quot;+r.getRating()+&quot;\t&quot;+enc(r.getComment())+&quot;\t&quot;+dt[0]+&quot;\t&quot;+dt[1]);}Files.write(file,lines,StandardCharsets.UTF_8);}</span>
+<span class="pc" id="L34">        catch(IOException ex){throw new IllegalStateException(&quot;تعذر حفظ تقييمات المطاعم&quot;,ex);}</span>
+<span class="fc" id="L35">    }</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">    private static String enc(String s){return Base64.getEncoder().encodeToString((s==null?&quot;&quot;:s).getBytes(StandardCharsets.UTF_8));}</span>
+<span class="fc" id="L37">    private static String dec(String s){return new String(Base64.getDecoder().decode(s),StandardCharsets.UTF_8);}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

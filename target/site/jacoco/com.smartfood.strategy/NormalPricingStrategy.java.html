@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NormalPricingStrategy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.strategy</a> &gt; <span class="el_source">NormalPricingStrategy.java</span></div><h1>NormalPricingStrategy.java</h1><pre class="source lang-java linenums">
+package com.smartfood.strategy;
+
+/**
+ * Calculates the normal delivery fee based on the delivery distance.
+ *
+ * &lt;p&gt;The fee consists of a base fee of 5.00 ILS plus 1.50 ILS
+ * for each kilometre.&lt;/p&gt;
+ */
+<span class="fc" id="L10">public class NormalPricingStrategy implements DeliveryPricingStrategy {</span>
+
+    private static final double BASE_FEE = 5.00;
+    private static final double FEE_PER_KILOMETRE = 1.50;
+
+    /**
+     * Calculates the normal delivery fee.
+     *
+     * @param km delivery distance in kilometres
+     * @return the rounded delivery fee in ILS
+     * @throws IllegalArgumentException if the distance is negative,
+     *         NaN, or infinite
+     */
+    @Override
+    public double calculate(double km) {
+<span class="fc" id="L25">        validate(km);</span>
+<span class="fc" id="L26">        return round(BASE_FEE + km * FEE_PER_KILOMETRE);</span>
+    }
+
+    /**
+     * Validates a delivery distance.
+     *
+     * @param km delivery distance in kilometres
+     * @throws IllegalArgumentException if the distance is invalid
+     */
+    static void validate(double km) {
+<span class="fc bfc" id="L36" title="All 4 branches covered.">        if (!Double.isFinite(km) || km &lt; 0) {</span>
+<span class="fc" id="L37">            throw new IllegalArgumentException(</span>
+                &quot;Distance must be a finite, non-negative number.&quot;
+            );
+        }
+<span class="fc" id="L41">    }</span>
+
+    /**
+     * Rounds a monetary amount to two decimal places.
+     *
+     * @param amount amount to round
+     * @return rounded amount
+     */
+    static double round(double amount) {
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (!Double.isFinite(amount)) {</span>
+<span class="nc" id="L51">            throw new IllegalArgumentException(</span>
+                &quot;Amount must be finite.&quot;
+            );
+        }
+
+<span class="fc" id="L56">        return Math.round(amount * 100.0) / 100.0;</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

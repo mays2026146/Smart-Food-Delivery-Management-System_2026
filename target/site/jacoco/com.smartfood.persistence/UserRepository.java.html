@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.persistence</a> &gt; <span class="el_source">UserRepository.java</span></div><h1>UserRepository.java</h1><pre class="source lang-java linenums">package com.smartfood.persistence;
+
+import com.smartfood.domain.User;
+import com.smartfood.domain.UserRole;
+
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** User repository. No-arg constructor is isolated for tests; Path constructor persists users. */
+public class UserRepository {
+<span class="fc" id="L17">    private final List&lt;User&gt; users = new ArrayList&lt;&gt;();</span>
+    private final Path storageFile;
+
+<span class="fc" id="L20">    public UserRepository() {</span>
+<span class="fc" id="L21">        storageFile = null;</span>
+<span class="fc" id="L22">        seedDefaults();</span>
+<span class="fc" id="L23">    }</span>
+
+<span class="fc" id="L25">    public UserRepository(Path storageFile) {</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (storageFile == null) throw new IllegalArgumentException(&quot;Storage file is required.&quot;);</span>
+<span class="fc" id="L27">        this.storageFile = storageFile;</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (Files.exists(storageFile)) load();</span>
+<span class="fc" id="L29">        else { seedDefaults(); persist(); }</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if (users.isEmpty()) { seedDefaults(); persist(); }</span>
+<span class="fc" id="L31">    }</span>
+
+    private void seedDefaults() {
+<span class="fc" id="L34">        users.clear();</span>
+<span class="fc" id="L35">        users.add(new User(1, &quot;customer&quot;, &quot;1234&quot;, UserRole.CUSTOMER));</span>
+<span class="fc" id="L36">        users.add(new User(2, &quot;manager&quot;, &quot;1234&quot;, UserRole.MANAGER));</span>
+<span class="fc" id="L37">    }</span>
+
+    public Optional&lt;User&gt; findByUsername(String username) {
+<span class="fc" id="L40">        return users.stream().filter(user -&gt; user.getUsername().equals(username)).findFirst();</span>
+    }
+
+    /** Returns a defensive copy of all registered users. */
+    public List&lt;User&gt; findAll() {
+<span class="fc" id="L45">        return new ArrayList&lt;&gt;(users);</span>
+    }
+
+    private void load() {
+<span class="fc" id="L49">        try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(storageFile))) {</span>
+<span class="fc" id="L50">            Object data = in.readObject();</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            if (!(data instanceof List&lt;?&gt; list)) throw new IOException(&quot;Invalid users file format.&quot;);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            for (Object item : list) {</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">                if (!(item instanceof User)) throw new IOException(&quot;Invalid user record.&quot;);</span>
+<span class="fc" id="L54">                users.add((User) item);</span>
+<span class="fc" id="L55">            }</span>
+<span class="fc" id="L56">        } catch (IOException | ClassNotFoundException ex) {</span>
+<span class="fc" id="L57">            throw new IllegalStateException(&quot;Could not load users from &quot; + storageFile.toAbsolutePath(), ex);</span>
+<span class="fc" id="L58">        }</span>
+<span class="fc" id="L59">    }</span>
+
+    private void persist() {
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        if (storageFile == null) return;</span>
+        try {
+<span class="fc" id="L64">            Path absolute = storageFile.toAbsolutePath();</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">            if (absolute.getParent() != null) Files.createDirectories(absolute.getParent());</span>
+<span class="fc" id="L66">            try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(absolute))) {</span>
+<span class="fc" id="L67">                out.writeObject(new ArrayList&lt;&gt;(users));</span>
+            }
+<span class="nc" id="L69">        } catch (IOException ex) {</span>
+<span class="nc" id="L70">            throw new IllegalStateException(&quot;Could not save users to &quot; + storageFile.toAbsolutePath(), ex);</span>
+<span class="fc" id="L71">        }</span>
+<span class="fc" id="L72">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

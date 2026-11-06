@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CustomerNotificationsUI.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.presentation</a> &gt; <span class="el_source">CustomerNotificationsUI.java</span></div><h1>CustomerNotificationsUI.java</h1><pre class="source lang-java linenums">package com.smartfood.presentation;
+
+import com.smartfood.domain.User;
+import com.smartfood.notification.InAppNotificationService;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+
+/** Customer-facing notification inbox with persistent read/unread state. */
+public class CustomerNotificationsUI extends JFrame {
+    private final User customer;
+<span class="nc" id="L14">    private final InAppNotificationService notifications = new InAppNotificationService();</span>
+<span class="nc" id="L15">    private final DefaultTableModel model = new DefaultTableModel(</span>
+<span class="nc" id="L16">            new Object[]{&quot;الحالة&quot;, &quot;التاريخ والوقت&quot;, &quot;العنوان&quot;, &quot;التفاصيل&quot;, &quot;رقم الطلب&quot;}, 0) {</span>
+<span class="nc" id="L17">        @Override public boolean isCellEditable(int row, int column) { return false; }</span>
+    };
+<span class="nc" id="L19">    private final JTable table = new JTable(model);</span>
+<span class="nc" id="L20">    private final JLabel summary = new JLabel();</span>
+    private javax.swing.Timer refreshTimer;
+
+<span class="nc" id="L23">    public CustomerNotificationsUI(User customer) {</span>
+<span class="nc bnc" id="L24" title="All 2 branches missed.">        if (customer == null) throw new IllegalArgumentException(&quot;حساب العميل مطلوب&quot;);</span>
+<span class="nc" id="L25">        this.customer = customer;</span>
+<span class="nc" id="L26">        setTitle(&quot;سمارت فود | إشعارات العميل&quot;);</span>
+<span class="nc" id="L27">        setSize(900, 540); setMinimumSize(new Dimension(720, 420));</span>
+<span class="nc" id="L28">        setLocationRelativeTo(null); setDefaultCloseOperation(DISPOSE_ON_CLOSE);</span>
+<span class="nc" id="L29">        buildUI(); refreshRows();</span>
+<span class="nc" id="L30">        refreshTimer = new javax.swing.Timer(2500, e -&gt; refreshRows());</span>
+<span class="nc" id="L31">        refreshTimer.start();</span>
+<span class="nc" id="L32">        addWindowListener(new java.awt.event.WindowAdapter() {</span>
+<span class="nc" id="L33">            @Override public void windowClosed(java.awt.event.WindowEvent event) { refreshTimer.stop(); }</span>
+        });
+<span class="nc" id="L35">    }</span>
+
+    private void buildUI() {
+<span class="nc" id="L38">        JPanel root = new JPanel(new BorderLayout(12, 12));</span>
+<span class="nc" id="L39">        root.setBackground(UiStyle.CREAM); root.setBorder(new EmptyBorder(20, 22, 20, 22));</span>
+<span class="nc" id="L40">        JPanel header = new JPanel(new BorderLayout(8, 8)); header.setBackground(UiStyle.ORANGE);</span>
+<span class="nc" id="L41">        header.setBorder(new EmptyBorder(16, 18, 16, 18));</span>
+<span class="nc" id="L42">        JLabel title = new JLabel(&quot;🔔 إشعاراتي&quot;); title.setFont(UiStyle.TITLE); title.setForeground(Color.WHITE);</span>
+<span class="nc" id="L43">        JLabel username = new JLabel(&quot;الحساب: &quot; + customer.getUsername()); username.setFont(UiStyle.REGULAR); username.setForeground(Color.WHITE);</span>
+<span class="nc" id="L44">        header.add(title, BorderLayout.EAST); header.add(username, BorderLayout.WEST); root.add(header, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L46">        table.setFont(UiStyle.REGULAR); table.setRowHeight(34); table.setAutoCreateRowSorter(true);</span>
+<span class="nc" id="L47">        table.getTableHeader().setFont(UiStyle.MEDIUM); table.getTableHeader().setBackground(UiStyle.PEACH);</span>
+<span class="nc" id="L48">        table.getColumnModel().getColumn(0).setPreferredWidth(80);</span>
+<span class="nc" id="L49">        table.getColumnModel().getColumn(1).setPreferredWidth(135);</span>
+<span class="nc" id="L50">        table.getColumnModel().getColumn(2).setPreferredWidth(150);</span>
+<span class="nc" id="L51">        table.getColumnModel().getColumn(3).setPreferredWidth(390);</span>
+<span class="nc" id="L52">        table.getColumnModel().getColumn(4).setPreferredWidth(75);</span>
+<span class="nc" id="L53">        root.add(new JScrollPane(table), BorderLayout.CENTER);</span>
+
+<span class="nc" id="L55">        JPanel footer = new JPanel(new BorderLayout(10, 0)); footer.setOpaque(false);</span>
+<span class="nc" id="L56">        summary.setFont(UiStyle.MEDIUM); summary.setForeground(UiStyle.INK);</span>
+<span class="nc" id="L57">        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0)); actions.setOpaque(false);</span>
+<span class="nc" id="L58">        JButton readAll = UiStyle.button(&quot;تحديد الكل كمقروء ✓&quot;, true);</span>
+<span class="nc" id="L59">        readAll.addActionListener(e -&gt; { notifications.markAllRead(customer.getUsername()); refreshRows(); });</span>
+<span class="nc" id="L60">        JButton refresh = UiStyle.button(&quot;تحديث ↻&quot;, false); refresh.addActionListener(e -&gt; refreshRows());</span>
+<span class="nc" id="L61">        actions.add(readAll); actions.add(refresh); footer.add(summary, BorderLayout.EAST); footer.add(actions, BorderLayout.WEST);</span>
+<span class="nc" id="L62">        root.add(footer, BorderLayout.SOUTH); UiStyle.rtl(root); setContentPane(root);</span>
+<span class="nc" id="L63">    }</span>
+
+    private void refreshRows() {
+<span class="nc" id="L66">        model.setRowCount(0);</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        for (InAppNotificationService.Entry entry : notifications.getForCustomer(customer.getUsername())) {</span>
+<span class="nc bnc" id="L68" title="All 4 branches missed.">            model.addRow(new Object[]{entry.isRead() ? &quot;مقروء&quot; : &quot;جديد ●&quot;, entry.getTimestamp(), entry.getTitle(), entry.getMessage(), entry.getOrderId() == 0 ? &quot;—&quot; : &quot;#&quot; + entry.getOrderId()});</span>
+<span class="nc" id="L69">        }</span>
+<span class="nc" id="L70">        int unread = notifications.unreadCount(customer.getUsername());</span>
+<span class="nc" id="L71">        summary.setText(&quot;عدد الإشعارات: &quot; + model.getRowCount() + &quot; | غير المقروءة: &quot; + unread);</span>
+<span class="nc" id="L72">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

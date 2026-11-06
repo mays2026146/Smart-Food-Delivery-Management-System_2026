@@ -1,0 +1,77 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+SmartFoodDelivery_Arabic_Complete,com.smartfood.delivery,DriverAssignmentService,0,88,3,11,0,14,3,7,0,3
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,User,0,39,0,0,0,12,0,7,0,7
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,OrderStatus,0,45,0,0,0,8,0,1,0,1
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,Restaurant,16,70,2,4,6,20,6,10,4,9
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,RestaurantReview,0,90,0,18,0,10,0,17,0,8
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,Order,73,245,14,20,5,32,16,23,4,18
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,Driver,6,274,9,59,1,64,10,41,1,16
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,OrderStatusEvent,2,23,1,1,0,6,1,4,0,4
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,DeliveryAddress,9,30,3,5,2,7,5,4,2,3
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,DocumentedPricingPolicy,0,73,0,12,0,14,0,11,0,5
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,OrderTypeRules,5,29,2,6,0,2,2,4,0,2
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,DriverStatus,0,15,0,0,0,1,0,1,0,1
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,MenuItem,0,61,0,4,0,16,0,10,0,8
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,OrderItem,0,23,0,0,0,7,0,4,0,4
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,UserRole,0,15,0,0,0,3,0,1,0,1
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,OrderType,0,21,0,0,0,1,0,1,0,1
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,DeliveryPricingConfig,25,246,4,18,0,37,4,22,0,15
+SmartFoodDelivery_Arabic_Complete,com.smartfood.domain,DriverType,0,27,0,0,0,1,0,1,0,1
+SmartFoodDelivery_Arabic_Complete,com.smartfood.application,RestaurantService,0,39,0,2,0,13,0,7,0,6
+SmartFoodDelivery_Arabic_Complete,com.smartfood.application,OrderLifecycleService,10,115,7,19,1,18,6,14,0,5
+SmartFoodDelivery_Arabic_Complete,com.smartfood.application,AuthenticationService,0,45,0,10,0,11,0,8,0,3
+SmartFoodDelivery_Arabic_Complete,com.smartfood.application,SystemClockService,2,3,0,0,0,1,1,1,1,1
+SmartFoodDelivery_Arabic_Complete,com.smartfood.application,OrderService,27,240,0,34,1,21,2,27,2,10
+SmartFoodDelivery_Arabic_Complete,com.smartfood.exception,OrderValidationException,0,4,0,0,0,2,0,1,0,1
+SmartFoodDelivery_Arabic_Complete,com.smartfood.exception,AuthenticationException,0,4,0,0,0,2,0,1,0,1
+SmartFoodDelivery_Arabic_Complete,com.smartfood.persistence,RestaurantReviewRepository,52,256,9,17,3,16,12,17,4,12
+SmartFoodDelivery_Arabic_Complete,com.smartfood.persistence,OrderRepository,160,101,15,9,44,28,12,9,2,7
+SmartFoodDelivery_Arabic_Complete,com.smartfood.persistence,RestaurantRepository,20,321,3,29,2,62,3,21,0,8
+SmartFoodDelivery_Arabic_Complete,com.smartfood.persistence,UserRepository,17,185,3,13,2,36,3,13,0,8
+SmartFoodDelivery_Arabic_Complete,com.smartfood.persistence,DriverRepository,38,174,1,7,3,28,2,8,1,5
+SmartFoodDelivery_Arabic_Complete,com.smartfood.persistence,DriverAssignmentRepository,25,108,1,3,1,14,2,10,1,9
+SmartFoodDelivery_Arabic_Complete,com.smartfood,SmartFoodDeliveryApp,33,0,0,0,8,0,3,0,3,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.notification,CompositeNotificationService,0,49,0,0,0,15,0,5,0,5
+SmartFoodDelivery_Arabic_Complete,com.smartfood.notification,EmailNotificationService,25,68,0,6,6,20,1,10,1,7
+SmartFoodDelivery_Arabic_Complete,com.smartfood.notification,ConsoleNotificationService,18,112,6,6,2,20,5,8,0,7
+SmartFoodDelivery_Arabic_Complete,com.smartfood.notification,InAppNotificationService.Entry,15,30,0,0,0,5,5,3,5,3
+SmartFoodDelivery_Arabic_Complete,com.smartfood.notification,EmailService.new Authenticator() {...},10,6,0,0,1,1,1,1,1,1
+SmartFoodDelivery_Arabic_Complete,com.smartfood.notification,EmailService,0,106,0,12,0,28,0,8,0,2
+SmartFoodDelivery_Arabic_Complete,com.smartfood.notification,NotificationOrderObserver,0,51,0,4,0,9,0,4,0,2
+SmartFoodDelivery_Arabic_Complete,com.smartfood.notification,InAppNotificationService,60,320,13,25,3,46,12,22,1,14
+SmartFoodDelivery_Arabic_Complete,com.smartfood.strategy,FastestDriverStrategy,0,30,1,3,0,2,1,4,0,3
+SmartFoodDelivery_Arabic_Complete,com.smartfood.strategy,PromotionalPricingStrategy,0,20,0,0,0,6,0,2,0,2
+SmartFoodDelivery_Arabic_Complete,com.smartfood.strategy,NearestDriverStrategy,0,30,1,3,0,2,1,4,0,3
+SmartFoodDelivery_Arabic_Complete,com.smartfood.strategy,ExpressPricingStrategy,0,14,0,0,0,1,0,2,0,2
+SmartFoodDelivery_Arabic_Complete,com.smartfood.strategy,PeakHourPricingStrategy,0,14,0,0,0,1,0,2,0,2
+SmartFoodDelivery_Arabic_Complete,com.smartfood.strategy,NormalPricingStrategy,5,36,1,5,1,8,1,6,0,4
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,DriverManagementUI,814,0,46,0,32,0,39,0,15,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,UiStyle,15,252,1,27,2,52,1,27,0,8
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,MenuManagementUI,477,0,12,0,69,0,12,0,6,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,CustomerNotificationsUI.new WindowAdapter() {...},11,0,0,0,2,0,2,0,2,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,CustomerNotificationsUI.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,OrdersUI.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,OrdersUI.new WindowAdapter() {...},11,0,0,0,3,0,2,0,2,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,OrderTrackingUI.new WindowAdapter() {...},11,0,0,0,3,0,2,0,2,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,OrderTrackingUI,288,0,2,0,62,0,7,0,6,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,OrdersViewLogic,0,33,0,8,0,9,0,6,0,2
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,OrdersUI,949,0,52,0,240,0,50,0,24,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,RestaurantReviewUI,275,0,12,0,14,0,8,0,2,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,RestaurantUI,932,0,36,0,119,0,30,0,12,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,OrderStatusController,0,31,0,0,0,8,0,2,0,2
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,RestaurantUI.new WindowAdapter() {...},24,0,0,0,3,0,2,0,2,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,RestaurantUI.new WindowAdapter() {...},15,0,0,0,3,0,2,0,2,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,RestaurantUI.new WindowAdapter() {...},13,0,0,0,2,0,2,0,2,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,OrderTrackingFormatter,0,54,0,4,0,15,0,4,0,2
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,Main,25,0,0,0,8,0,3,0,3,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,OrderUI,1475,0,48,0,120,0,42,0,16,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,LoginUI,425,0,0,0,69,0,7,0,7,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,OperationsUI.new WindowAdapter() {...},10,0,0,0,1,0,2,0,2,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,OperationsUI,1142,0,52,0,58,0,51,0,24,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,CustomerNotificationsUI,411,0,8,0,46,0,10,0,6,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.presentation,DriverManagementUI.new DefaultTableModel() {...},10,0,0,0,1,0,2,0,2,0
+SmartFoodDelivery_Arabic_Complete,com.smartfood.payment,PaymentStatus,0,21,0,0,0,1,0,1,0,1
+SmartFoodDelivery_Arabic_Complete,com.smartfood.payment,PaymentProcessingService,0,33,0,6,0,8,0,5,0,2
+SmartFoodDelivery_Arabic_Complete,com.smartfood.payment,PaymentMethod,0,9,0,0,0,1,0,1,0,1
+SmartFoodDelivery_Arabic_Complete,com.smartfood.payment,Payment,14,32,1,1,0,2,4,4,3,4
+SmartFoodDelivery_Arabic_Complete,com.smartfood.payment,CashPaymentService,0,29,1,5,0,2,1,4,0,2

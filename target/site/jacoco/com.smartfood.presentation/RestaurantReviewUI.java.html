@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RestaurantReviewUI.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.presentation</a> &gt; <span class="el_source">RestaurantReviewUI.java</span></div><h1>RestaurantReviewUI.java</h1><pre class="source lang-java linenums">package com.smartfood.presentation;
+
+import com.smartfood.domain.*;
+import com.smartfood.persistence.RestaurantReviewRepository;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+/** Customer review form and read-only restaurant review list. */
+public final class RestaurantReviewUI {
+    private RestaurantReviewUI() {}
+    public static void writeReview(Component parent, User customer, Order order, RestaurantReviewRepository repository) {
+<span class="nc bnc" id="L16" title="All 2 branches missed.">        if(order.getStatus()!=OrderStatus.DELIVERED) {JOptionPane.showMessageDialog(parent,&quot;بتقدري تقيّمي المطعم بعد تأكيد استلام الطلب فقط.&quot;);return;}</span>
+<span class="nc bnc" id="L17" title="All 2 branches missed.">        if(repository.hasReviewForOrder(order.getId())) {JOptionPane.showMessageDialog(parent,&quot;تم تقييم هذا الطلب مسبقاً.&quot;);return;}</span>
+<span class="nc" id="L18">        JComboBox&lt;Integer&gt; rating=new JComboBox&lt;&gt;(new Integer[]{5,4,3,2,1}); JTextArea comment=new JTextArea(5,28);comment.setLineWrap(true);comment.setWrapStyleWord(true);</span>
+<span class="nc" id="L19">        JPanel form=new JPanel(new BorderLayout(8,8));form.setBorder(new EmptyBorder(8,8,8,8));JPanel top=new JPanel(new FlowLayout(FlowLayout.RIGHT));top.add(new JLabel(&quot;تقييمك من 5 نجوم:&quot;));top.add(rating);form.add(top,BorderLayout.NORTH);form.add(new JScrollPane(comment),BorderLayout.CENTER);</span>
+<span class="nc bnc" id="L20" title="All 2 branches missed.">        int result=JOptionPane.showConfirmDialog(parent,form,&quot;تقييم &quot;+UiStyle.arabicRestaurant(order.getRestaurant().getName()),JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE);if(result!=JOptionPane.OK_OPTION)return;</span>
+<span class="nc" id="L21">        try{int score=(Integer)rating.getSelectedItem();repository.save(new RestaurantReview(order.getId(),order.getRestaurant().getId(),order.getRestaurant().getName(),customer.getUsername(),score,comment.getText(),LocalDateTime.now()));JOptionPane.showMessageDialog(parent,&quot;شكراً! تم حفظ تقييمك بنجاح.&quot;);}</span>
+<span class="nc" id="L22">        catch(RuntimeException ex){JOptionPane.showMessageDialog(parent,ex.getMessage(),&quot;تعذر حفظ التقييم&quot;,JOptionPane.ERROR_MESSAGE);}</span>
+<span class="nc" id="L23">    }</span>
+    public static void showReviews(Component parent, Restaurant restaurant, RestaurantReviewRepository repository) {
+<span class="nc" id="L25">        List&lt;RestaurantReview&gt; reviews=repository.findByRestaurant(restaurant.getId());</span>
+<span class="nc bnc" id="L26" title="All 2 branches missed.">        if(reviews.isEmpty()){JOptionPane.showMessageDialog(parent,&quot;لسه ما في تقييمات لهذا المطعم.&quot;,&quot;تقييمات المطعم&quot;,JOptionPane.INFORMATION_MESSAGE);return;}</span>
+<span class="nc" id="L27">        StringBuilder text=new StringBuilder(&quot;تقييم &quot;).append(UiStyle.arabicRestaurant(restaurant.getName())).append(&quot;\nالمتوسط: &quot;).append(String.format(&quot;%.1f / 5&quot;,repository.averageRating(restaurant.getId()))).append(&quot; (عدد التقييمات: &quot;).append(reviews.size()).append(&quot;)\n\n&quot;);</span>
+<span class="nc bnc" id="L28" title="All 4 branches missed.">        DateTimeFormatter f=DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm&quot;);for(RestaurantReview r:reviews)text.append(&quot;★ &quot;).append(r.getRating()).append(&quot;/5 — &quot;).append(r.getCustomerUsername()).append(&quot; — &quot;).append(r.getCreatedAt().format(f)).append(&quot;\n&quot;).append(r.getComment().isBlank()?&quot;(بدون تعليق)&quot;:r.getComment()).append(&quot;\n------------------------------\n&quot;);</span>
+<span class="nc" id="L29">        JTextArea area=new JTextArea(text.toString(),18,52);area.setEditable(false);area.setLineWrap(true);area.setWrapStyleWord(true);JOptionPane.showMessageDialog(parent,new JScrollPane(area),&quot;تقييمات المطعم&quot;,JOptionPane.INFORMATION_MESSAGE);</span>
+<span class="nc" id="L30">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OperationsUI.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.presentation</a> &gt; <span class="el_source">OperationsUI.java</span></div><h1>OperationsUI.java</h1><pre class="source lang-java linenums">package com.smartfood.presentation;
+import com.smartfood.notification.CompositeNotificationService;
+import com.smartfood.notification.EmailNotificationService;
+import com.smartfood.application.OrderLifecycleService;
+import com.smartfood.domain.*;
+import com.smartfood.delivery.DriverAssignmentService;
+import com.smartfood.notification.ConsoleNotificationService;
+import com.smartfood.notification.NotificationService;
+import com.smartfood.notification.InAppNotificationService;
+import com.smartfood.payment.*;
+import com.smartfood.persistence.*;
+import com.smartfood.strategy.*;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.List;
+
+/** Manager dashboard for order lifecycle, driver assignment, driver roster, pricing and cash payments. */
+public class OperationsUI extends JFrame {
+ private final User manager;
+ private final PaymentProcessingService paymentProcessingService;
+<span class="nc" id="L24"> private final OrderRepository orders = new OrderRepository(Path.of(&quot;data&quot;,&quot;orders.dat&quot;));</span>
+<span class="nc" id="L25"> private final NotificationService notifications = createNotificationService();</span>
+
+ private static NotificationService createNotificationService() {
+<span class="nc" id="L28">     String username = System.getenv(&quot;EMAIL_USERNAME&quot;);</span>
+<span class="nc" id="L29">     String password = System.getenv(&quot;EMAIL_PASSWORD&quot;);</span>
+
+     // إذا إعدادات البريد غير موجودة، استخدم الإشعارات المحلية فقط
+<span class="nc bnc" id="L32" title="All 6 branches missed.">     if (username == null || username.isBlank()</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">             || password == null || password.isBlank()) {</span>
+
+<span class="nc" id="L35">         System.out.println(&quot;Email is not configured. Using console notifications.&quot;);</span>
+<span class="nc" id="L36">         return new ConsoleNotificationService();</span>
+     }
+
+     try {
+<span class="nc" id="L40">         return new CompositeNotificationService(</span>
+                 new ConsoleNotificationService(),
+<span class="nc" id="L42">                 EmailNotificationService.fromEnvironment()</span>
+         );
+<span class="nc" id="L44">     } catch (IllegalArgumentException ex) {</span>
+<span class="nc" id="L45">         System.err.println(&quot;Email configuration error: &quot; + ex.getMessage());</span>
+<span class="nc" id="L46">         return new ConsoleNotificationService();</span>
+     }
+ }
+<span class="nc" id="L49"> private final DriverRepository driverRepository = new DriverRepository();</span>
+<span class="nc" id="L50"> private final DriverAssignmentRepository assignmentRepository = new DriverAssignmentRepository();</span>
+ private DriverAssignmentService assignments;
+<span class="nc" id="L52"> private final JComboBox&lt;Integer&gt; orderIds = new JComboBox&lt;&gt;();</span>
+<span class="nc" id="L53"> private final JComboBox&lt;OrderStatus&gt; statuses = new JComboBox&lt;&gt;(OrderStatus.values());</span>
+<span class="nc" id="L54"> private final JComboBox&lt;String&gt; driverStrategy = new JComboBox&lt;&gt;(new String[]{&quot;Nearest Driver — الأقرب&quot;,&quot;Fastest Driver — الأسرع&quot;});</span>
+<span class="nc" id="L55"> private final JComboBox&lt;String&gt; pricing = new JComboBox&lt;&gt;(new String[]{&quot;Normal&quot;,&quot;Peak Hour&quot;,&quot;Express&quot;,&quot;Promotional&quot;});</span>
+<span class="nc" id="L56"> private final JTextField distance = new JTextField(&quot;5&quot;,8);</span>
+<span class="nc" id="L57"> private final com.smartfood.domain.DeliveryPricingConfig pricingConfig = com.smartfood.domain.DeliveryPricingConfig.load();</span>
+<span class="nc" id="L58"> private final JLabel result = new JLabel(&quot;اختاري عملية من الخيارات أعلاه&quot;);</span>
+ public OperationsUI(User user){
+<span class="nc" id="L60">  this(user, new CashPaymentService());</span>
+<span class="nc" id="L61"> }</span>
+
+ /** Constructor for dependency injection and Mockito-based tests. */
+<span class="nc" id="L64"> public OperationsUI(User user, PaymentService paymentService){</span>
+<span class="nc bnc" id="L65" title="All 4 branches missed.">  if(user==null||user.getRole()!=UserRole.MANAGER)throw new SecurityException(&quot;لوحة العمليات مخصصة للمدير فقط&quot;);</span>
+<span class="nc" id="L66">  manager=user;</span>
+<span class="nc" id="L67">  paymentProcessingService=new PaymentProcessingService(Objects.requireNonNull(paymentService, &quot;paymentService&quot;));</span>
+<span class="nc" id="L68">  setTitle(&quot;Smart Food | لوحة المدير والعمليات الذكية&quot;);setSize(1100,880);setMinimumSize(new Dimension(900,740));setLocationRelativeTo(null);setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+<span class="nc" id="L69">  reloadDrivers(); build();</span>
+<span class="nc" id="L70"> }</span>
+<span class="nc" id="L71"> private void reloadDrivers(){assignments=new DriverAssignmentService(driverRepository.findAll(),notifications);}</span>
+ private void build(){
+<span class="nc" id="L73">  JPanel root=new JPanel(new BorderLayout(15,15));root.setBackground(UiStyle.CREAM);root.setBorder(new EmptyBorder(22,26,22,26));</span>
+<span class="nc" id="L74">  JLabel heading=new JLabel(&quot;لوحة المدير | الطلبات والسائقون والإشعارات&quot;);heading.setFont(UiStyle.TITLE);heading.setForeground(UiStyle.ORANGE_DARK);root.add(heading,BorderLayout.NORTH);</span>
+<span class="nc" id="L75">  JPanel content=new JPanel(new GridLayout(0,2,14,14));content.setOpaque(false);</span>
+<span class="nc" id="L76">  content.add(card(&quot;إدارة حالة الطلب&quot;,&quot;حددي الطلب والحالة التالية المسموحة&quot;,orderIds,statuses,UiStyle.button(&quot;تحديث الحالة&quot;,true),e-&gt;changeStatus()));</span>
+<span class="nc" id="L77">  content.add(card(&quot;تعيين السائق&quot;,&quot;النظام يختار من السائقين المتفرغين فقط&quot;,driverStrategy,null,UiStyle.button(&quot;تعيين سائق للطلب&quot;,true),e-&gt;assignDriver()));</span>
+<span class="nc" id="L78">  JPanel driverCard=panel();driverCard.add(label(&quot;إدارة السائقين&quot;));driverCard.add(new JLabel(&quot;عرض حالات AVAILABLE / BUSY وإضافة سائقين جدد&quot;));JButton manage=UiStyle.button(&quot;إدارة السائقين وحالاتهم&quot;,true);manage.addActionListener(e-&gt;{DriverManagementUI ui=new DriverManagementUI(manager,driverRepository,assignmentRepository);ui.addWindowListener(new java.awt.event.WindowAdapter(){@Override public void windowClosed(java.awt.event.WindowEvent ev){reloadDrivers();}});ui.setVisible(true);});driverCard.add(manage);JButton refresh=UiStyle.button(&quot;تحديث الطلبات والسائقين&quot;,false);refresh.addActionListener(e-&gt;{refreshOrders();reloadDrivers();result.setText(&quot;تم تحديث القوائم من الملفات المحفوظة&quot;);});driverCard.add(refresh);content.add(driverCard);</span>
+<span class="nc" id="L79">  JPanel priceCard=panel();priceCard.add(label(&quot;حساب رسوم التوصيل (شيكل)&quot;));priceCard.add(pricing);priceCard.add(new JLabel(&quot;المسافة بالكيلومتر&quot;));priceCard.add(distance);JButton calc=UiStyle.button(&quot;احسب الرسوم&quot;,true);calc.addActionListener(e-&gt;calculatePrice());priceCard.add(calc);content.add(priceCard);</span>
+<span class="nc" id="L80">  JPanel paymentCard=panel();paymentCard.add(label(&quot;الدفع النقدي&quot;));paymentCard.add(new JLabel(&quot;حددي الطلب من قائمة إدارة الحالة أولاً&quot;));JButton pay=UiStyle.button(&quot;تسجيل الدفع النقدي&quot;,true);pay.addActionListener(e-&gt;payCash());paymentCard.add(pay);content.add(paymentCard);</span>
+<span class="nc" id="L81">  JPanel configCard=panel();configCard.add(label(&quot;قواعد ورسوم أنواع الطلبات (شيكل)&quot;));</span>
+<span class="nc" id="L82">  JTextField base=new JTextField(Double.toString(pricingConfig.getBaseFee()));JTextField perKm=new JTextField(Double.toString(pricingConfig.getPerKmFee()));JTextField express=new JTextField(Double.toString(pricingConfig.getExpressSurcharge()));JTextField scheduled=new JTextField(Double.toString(pricingConfig.getScheduledSurcharge()));</span>
+<span class="nc" id="L83">  configCard.add(new JLabel(&quot;رسوم أساسية&quot;));configCard.add(base);configCard.add(new JLabel(&quot;رسوم لكل كيلومتر&quot;));configCard.add(perKm);configCard.add(new JLabel(&quot;إضافة Express&quot;));configCard.add(express);configCard.add(new JLabel(&quot;إضافة Scheduled&quot;));configCard.add(scheduled);</span>
+<span class="nc" id="L84">  JButton savePricing=UiStyle.button(&quot;حفظ قواعد الرسوم&quot;,true);savePricing.addActionListener(e-&gt;{try{pricingConfig.setBaseFee(Double.parseDouble(base.getText().trim()));pricingConfig.setPerKmFee(Double.parseDouble(perKm.getText().trim()));pricingConfig.setExpressSurcharge(Double.parseDouble(express.getText().trim()));pricingConfig.setScheduledSurcharge(Double.parseDouble(scheduled.getText().trim()));pricingConfig.save();new InAppNotificationService().notifyAllCustomers(&quot;تحديث رسوم التوصيل&quot;, &quot;عدّل المدير رسوم التوصيل. ستظهر الرسوم الجديدة عند إنشاء الطلبات القادمة.&quot;);result.setText(&quot;تم حفظ قواعد الرسوم الجديدة وإرسال إشعار للعملاء&quot;);}catch(Exception ex){result.setText(&quot;تعذر حفظ الرسوم: &quot;+ex.getMessage());}});configCard.add(savePricing);content.add(configCard);</span>
+<span class="nc" id="L85">  root.add(content,BorderLayout.CENTER);result.setFont(UiStyle.MEDIUM);result.setForeground(UiStyle.INK);root.add(result,BorderLayout.SOUTH);UiStyle.rtl(root);setContentPane(root);refreshOrders();</span>
+<span class="nc" id="L86"> }</span>
+<span class="nc" id="L87"> private JPanel panel(){JPanel p=new JPanel(new GridLayout(0,1,7,7));p.setBackground(Color.WHITE);p.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(245,211,184)),new EmptyBorder(14,14,14,14)));return p;}</span>
+<span class="nc" id="L88"> private JLabel label(String text){JLabel l=new JLabel(text);l.setFont(UiStyle.MEDIUM);l.setForeground(UiStyle.ORANGE_DARK);return l;}</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed."> private JPanel card(String title,String desc,JComboBox&lt;?&gt; first,JComboBox&lt;?&gt; second,JButton button,java.awt.event.ActionListener action){JPanel p=panel();p.add(label(title));p.add(new JLabel(desc));p.add(first);if(second!=null)p.add(second);button.addActionListener(action);p.add(button);return p;}</span>
+<span class="nc bnc" id="L90" title="All 2 branches missed."> private void refreshOrders(){orderIds.removeAllItems();for(Order o:orders.findAll())orderIds.addItem(o.getId());}</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed."> private Order selectedOrder(){Object id=orderIds.getSelectedItem();if(id==null)return null;return orders.findById((Integer)id).orElse(null);}</span>
+<span class="nc bnc" id="L92" title="All 6 branches missed."> private void changeStatus(){try{Order o=selectedOrder();if(o==null)throw new IllegalStateException(&quot;لا يوجد طلب محفوظ&quot;);OrderStatus before=o.getStatus();OrderStatus next=(OrderStatus)statuses.getSelectedItem();new OrderLifecycleService(notifications).changeStatus(o,next);orders.save(o);if(next==OrderStatus.DELIVERED)releaseDriver(o.getId());result.setText(&quot;تم تحديث الطلب #&quot;+o.getId()+&quot; إلى &quot;+o.getStatus()+(next==OrderStatus.DELIVERED?&quot;، وتم تحرير السائق&quot;:&quot;&quot;));}catch(Exception ex){result.setText(&quot;تعذّر التحديث: &quot;+ex.getMessage());}}</span>
+<span class="nc bnc" id="L93" title="All 12 branches missed."> private void assignDriver(){try{Order o=selectedOrder();if(o==null)throw new IllegalStateException(&quot;لا يوجد طلب محفوظ&quot;);if(o.getStatus()==OrderStatus.CANCELLED||o.getStatus()==OrderStatus.DELIVERED)throw new IllegalStateException(&quot;لا يمكن تعيين سائق لطلب ملغي أو مكتمل&quot;);if(assignmentRepository.isAssigned(o.getId()))throw new IllegalStateException(&quot;هذا الطلب مسند لسائق مسبقاً. لا يمكن إسناده مرتين.&quot;);double km=o.getDeliveryDistanceKm();DriverSelectionStrategy strategy=(o.getOrderType()==OrderType.EXPRESS)?new FastestDriverStrategy():(driverStrategy.getSelectedIndex()==0?new NearestDriverStrategy():new FastestDriverStrategy());Driver d=assignments.assign(o,km,strategy);driverRepository.saveAll(assignments.getDrivers());assignmentRepository.assign(o.getId(),d.getId());notifications.notifyCustomer(o,&quot;تم تعيين سائق لطلبك: &quot;+d.getName());appendLog(&quot;assignments.log&quot;,&quot;order=&quot;+o.getId()+&quot;,driver=&quot;+d.getId()+&quot;,name=&quot;+d.getName());result.setText(&quot;تم تعيين &quot;+d.getName()+&quot; للطلب #&quot;+o.getId()+&quot;؛ حالة السائق الآن BUSY&quot;);}catch(Exception ex){result.setText(&quot;تعذّر التعيين: &quot;+ex.getMessage());}}</span>
+<span class="nc bnc" id="L94" title="All 6 branches missed."> private void releaseDriver(int orderId){Optional&lt;String&gt; id=assignmentRepository.findDriverId(orderId);if(id.isEmpty())return;List&lt;Driver&gt; all=driverRepository.findAll();for(Driver d:all)if(d.getId().equals(id.get()))d.setStatus(DriverStatus.AVAILABLE);driverRepository.saveAll(all);assignmentRepository.remove(orderId);reloadDrivers();}</span>
+<span class="nc bnc" id="L95" title="All 4 branches missed."> private void calculatePrice(){try{double km=Double.parseDouble(distance.getText().trim());DeliveryPricingStrategy s=pricingStrategy();Order o=selectedOrder();double fee=o==null?s.calculate(km):o.getDeliveryFee();result.setText(o==null?String.format(&quot;رسوم التوصيل: %.2f شيكل&quot;,fee):String.format(&quot;نوع الطلب: %s | رسوم التوصيل: %.2f | الإجمالي النهائي للطلب #%d: %.2f شيكل&quot;,o.getOrderType(),fee,o.getId(),o.getGrandTotal()));}catch(Exception ex){result.setText(&quot;أدخلي مسافة صحيحة&quot;);}}</span>
+<span class="nc bnc" id="L96" title="All 4 branches missed."> private DeliveryPricingStrategy pricingStrategy(){switch(pricing.getSelectedIndex()){case 1:return new PeakHourPricingStrategy();case 2:return new ExpressPricingStrategy();case 3:return new PromotionalPricingStrategy();default:return new NormalPricingStrategy();}}</span>
+<span class="nc bnc" id="L97" title="All 2 branches missed."> private void payCash(){try{Order o=selectedOrder();if(o==null)throw new IllegalStateException(&quot;لا يوجد طلب محفوظ&quot;);double fee=o.getDeliveryFee();Payment p=paymentProcessingService.processCash(o.getId(),o.getGrandTotal());appendLog(&quot;payments.log&quot;,&quot;order=&quot;+p.getOrderId()+&quot;,amount=&quot;+p.getAmount()+&quot;,method=&quot;+p.getMethod()+&quot;,status=&quot;+p.getStatus());result.setText(&quot;تم تسجيل الدفع النقدي للطلب #&quot;+o.getId()+&quot; | &quot;+p.getAmount()+&quot; شيكل&quot;);}catch(Exception ex){result.setText(&quot;فشل الدفع: &quot;+ex.getMessage());}}</span>
+<span class="nc" id="L98"> private void appendLog(String name,String line){try{Files.createDirectories(Path.of(&quot;data&quot;));Files.writeString(Path.of(&quot;data&quot;,name),line+System.lineSeparator(),StandardOpenOption.CREATE,StandardOpenOption.APPEND);}catch(Exception ex){throw new IllegalStateException(&quot;تعذر حفظ سجل العملية: &quot;+ex.getMessage(),ex);}}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DocumentedPricingPolicy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.domain</a> &gt; <span class="el_source">DocumentedPricingPolicy.java</span></div><h1>DocumentedPricingPolicy.java</h1><pre class="source lang-java linenums">package com.smartfood.domain;
+
+/**
+ * Immutable, documented snapshot of the pricing values used by the demo.
+ * This class is intentionally fully documented as the project's Javadoc example.
+ */
+public final class DocumentedPricingPolicy {
+    /** Fixed base delivery fee in ILS. */
+    private final double baseFee;
+    /** Variable delivery fee in ILS per kilometer. */
+    private final double perKilometerFee;
+    /** Express surcharge in ILS. */
+    private final double expressSurcharge;
+
+    /**
+     * Creates a pricing policy after validating that all fees are non-negative.
+     * @param baseFee fixed fee in ILS
+     * @param perKilometerFee fee per kilometer in ILS
+     * @param expressSurcharge express surcharge in ILS
+     */
+<span class="fc" id="L21">    public DocumentedPricingPolicy(double baseFee, double perKilometerFee, double expressSurcharge) {</span>
+<span class="fc bfc" id="L22" title="All 6 branches covered.">        if (baseFee &lt; 0 || perKilometerFee &lt; 0 || expressSurcharge &lt; 0) {</span>
+<span class="fc" id="L23">            throw new IllegalArgumentException(&quot;Pricing values cannot be negative&quot;);</span>
+        }
+<span class="fc" id="L25">        this.baseFee = baseFee;</span>
+<span class="fc" id="L26">        this.perKilometerFee = perKilometerFee;</span>
+<span class="fc" id="L27">        this.expressSurcharge = expressSurcharge;</span>
+<span class="fc" id="L28">    }</span>
+
+    /** @return fixed base fee in ILS */
+<span class="fc" id="L31">    public double getBaseFee() { return baseFee; }</span>
+
+    /** @return variable fee per kilometer in ILS */
+<span class="fc" id="L34">    public double getPerKilometerFee() { return perKilometerFee; }</span>
+
+    /** @return express surcharge in ILS */
+<span class="fc" id="L37">    public double getExpressSurcharge() { return expressSurcharge; }</span>
+
+    /**
+     * Calculates the fee for a delivery route.
+     * @param distanceKm non-negative route distance in kilometers
+     * @param express whether the order is express
+     * @return delivery fee rounded to two decimal places
+     */
+    public double calculateDeliveryFee(double distanceKm, boolean express) {
+<span class="fc bfc" id="L46" title="All 4 branches covered.">        if (!Double.isFinite(distanceKm) || distanceKm &lt; 0) {</span>
+<span class="fc" id="L47">            throw new IllegalArgumentException(&quot;Distance must be a non-negative number&quot;);</span>
+        }
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        double total = baseFee + distanceKm * perKilometerFee + (express ? expressSurcharge : 0);</span>
+<span class="fc" id="L50">        return Math.round(total * 100.0) / 100.0;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

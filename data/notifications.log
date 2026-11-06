@@ -1,0 +1,211 @@
+[Customer notification] Order #1: تم تعيين السائق Near لطلبك
+[Driver notification] Order #1: تم إسناد الطلب رقم 1 إليك
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #2: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #2: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Customer notification] Order #2: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Restaurant notification] Order #2: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Customer notification] Order #2: تغيرت حالة الطلب: PREPARING → READY
+[Restaurant notification] Order #2: تغيرت حالة الطلب: PREPARING → READY
+[Customer notification] Order #2: خرج طلبك للتوصيل وهو الآن في الطريق
+[Restaurant notification] Order #2: حالة الطلب: READY → OUT_FOR_DELIVERY
+[Customer notification] Order #2: تم توصيل طلبك بنجاح
+[Restaurant notification] Order #2: حالة الطلب: OUT_FOR_DELIVERY → DELIVERED
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #3: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #3: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Customer notification] Order #3: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Restaurant notification] Order #3: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Customer notification] Order #3: تغيرت حالة الطلب: PREPARING → READY
+[Restaurant notification] Order #3: تغيرت حالة الطلب: PREPARING → READY
+[Customer notification] Order #3: خرج طلبك للتوصيل وهو الآن في الطريق
+[Customer notification] Order #4: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #4: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Customer notification] Order #4: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Restaurant notification] Order #4: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Customer notification] Order #3: خرج طلبك للتوصيل وهو الآن في الطريق
+[Customer notification] Order #5: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #5: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Customer notification] Order #3: خرج طلبك للتوصيل وهو الآن في الطريق
+[Restaurant notification] Order #3: حالة الطلب: READY → OUT_FOR_DELIVERY
+[Customer notification] Order #4: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #4: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Customer notification] Order #5: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #5: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Customer notification] Order #5: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Restaurant notification] Order #5: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Customer notification] Order #5: تم إلغاء الطلب #5 بناءً على طلب العميل.
+[Customer notification] Order #7: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #7: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Customer notification] Order #6: تم إلغاء الطلب #6 بناءً على طلب العميل.
+[Customer notification] Order #7: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Restaurant notification] Order #7: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Customer notification] Order #7: تغيرت حالة الطلب: PREPARING → READY
+[Restaurant notification] Order #7: تغيرت حالة الطلب: PREPARING → READY
+[Customer notification] Order #7: خرج طلبك للتوصيل وهو الآن في الطريق
+[Restaurant notification] Order #7: حالة الطلب: READY → OUT_FOR_DELIVERY
+[Customer notification] Order #8: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #8: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Customer notification] Order #8: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Restaurant notification] Order #8: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Customer notification] Order #8: تغيرت حالة الطلب: PREPARING → READY
+[Restaurant notification] Order #8: تغيرت حالة الطلب: PREPARING → READY
+[Customer notification] Order #8: خرج طلبك للتوصيل وهو الآن في الطريق
+[Restaurant notification] Order #8: حالة الطلب: READY → OUT_FOR_DELIVERY
+[Customer notification] Order #9: تم إلغاء الطلب #9 بناءً على طلب العميل.
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق
+[Customer notification] Order #10: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #10: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Customer notification] Order #10: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Restaurant notification] Order #10: تغيرت حالة الطلب: CONFIRMED → PREPARING
+[Customer notification] Order #10: تغيرت حالة الطلب: PREPARING → READY
+[Restaurant notification] Order #10: تغيرت حالة الطلب: PREPARING → READY
+[Customer notification] Order #10: خرج طلبك للتوصيل وهو الآن في الطريق
+[Restaurant notification] Order #10: حالة الطلب: READY → OUT_FOR_DELIVERY
+[Customer notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Restaurant notification] Order #1: تغيرت حالة الطلب: PENDING → CONFIRMED
+[Driver notification] Order #1: Driver assigned
+[Restaurant notification] Order #1: Order received
+[Customer notification] Order #1: تحديث السائق

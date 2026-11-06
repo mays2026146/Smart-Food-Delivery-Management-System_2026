@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RestaurantRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.persistence</a> &gt; <span class="el_source">RestaurantRepository.java</span></div><h1>RestaurantRepository.java</h1><pre class="source lang-java linenums">package com.smartfood.persistence;
+
+import com.smartfood.domain.MenuItem;
+import com.smartfood.domain.Restaurant;
+
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Restaurant/menu repository. A Path constructor persists the catalogue to disk. */
+public class RestaurantRepository {
+<span class="fc" id="L16">    private final List&lt;Restaurant&gt; restaurants = new ArrayList&lt;&gt;();</span>
+    private final Path storageFile;
+
+    /** In-memory seeded catalogue for unit tests and compatibility. */
+<span class="fc" id="L20">    public RestaurantRepository() {</span>
+<span class="fc" id="L21">        storageFile = null;</span>
+<span class="fc" id="L22">        seedDefaults();</span>
+<span class="fc" id="L23">    }</span>
+
+    /** Loads the catalogue from a file, or seeds and saves the initial catalogue. */
+<span class="fc" id="L26">    public RestaurantRepository(Path storageFile) {</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (storageFile == null) throw new IllegalArgumentException(&quot;Storage file is required.&quot;);</span>
+<span class="fc" id="L28">        this.storageFile = storageFile;</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (Files.exists(storageFile)) load();</span>
+<span class="fc" id="L30">        else { seedDefaults(); persist(); }</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (restaurants.isEmpty()) { seedDefaults(); persist(); }</span>
+<span class="fc" id="L32">    }</span>
+
+    private void seedDefaults() {
+<span class="fc" id="L35">        restaurants.clear();</span>
+<span class="fc" id="L36">        Restaurant pizzaHouse = new Restaurant(1, &quot;Pizza House&quot;, true, &quot;Nablus&quot;, 20.0);</span>
+<span class="fc" id="L37">        pizzaHouse.addMenuItem(new MenuItem(1, &quot;Margherita Pizza&quot;, 25.0, true));</span>
+<span class="fc" id="L38">        pizzaHouse.addMenuItem(new MenuItem(2, &quot;Pepperoni Pizza&quot;, 32.0, true));</span>
+<span class="fc" id="L39">        pizzaHouse.addMenuItem(new MenuItem(3, &quot;Mushroom Pizza&quot;, 28.0, false));</span>
+
+<span class="fc" id="L41">        Restaurant burgerStation = new Restaurant(2, &quot;Burger Station&quot;, true, &quot;Nablus&quot;, 20.0);</span>
+<span class="fc" id="L42">        burgerStation.addMenuItem(new MenuItem(4, &quot;Classic Burger&quot;, 22.0, true));</span>
+<span class="fc" id="L43">        burgerStation.addMenuItem(new MenuItem(5, &quot;Cheese Burger&quot;, 26.0, true));</span>
+
+<span class="fc" id="L45">        Restaurant closedRestaurant = new Restaurant(3, &quot;Late Night Kitchen&quot;, false, &quot;Nablus&quot;, 20.0);</span>
+<span class="fc" id="L46">        closedRestaurant.addMenuItem(new MenuItem(6, &quot;Chicken Meal&quot;, 30.0, true));</span>
+<span class="fc" id="L47">        restaurants.add(pizzaHouse); restaurants.add(burgerStation); restaurants.add(closedRestaurant);</span>
+<span class="fc" id="L48">    }</span>
+
+<span class="fc" id="L50">    public List&lt;Restaurant&gt; findAll() { return new ArrayList&lt;&gt;(restaurants); }</span>
+
+    /** Updates a restaurant's open/closed state and persists the change. */
+    public boolean setOpen(int restaurantId, boolean open) {
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (Restaurant restaurant : restaurants) {</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (restaurant.getId() == restaurantId) {</span>
+<span class="fc" id="L56">                restaurant.setOpen(open);</span>
+<span class="fc" id="L57">                persist();</span>
+<span class="fc" id="L58">                return true;</span>
+            }
+<span class="fc" id="L60">        }</span>
+<span class="fc" id="L61">        return false;</span>
+    }
+
+    /** Updates menu item availability and price, then saves the catalogue. */
+    public boolean updateMenuItem(int restaurantId, int menuItemId, boolean available, double price) {
+<span class="fc bfc" id="L66" title="All 4 branches covered.">        if (!Double.isFinite(price) || price &lt; 0) return false;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (Restaurant restaurant : restaurants) {</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            if (restaurant.getId() == restaurantId) {</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                for (MenuItem menuItem : restaurant.getMenuItems()) {</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                    if (menuItem.getId() == menuItemId) {</span>
+<span class="fc" id="L71">                        menuItem.setAvailable(available);</span>
+<span class="fc" id="L72">                        menuItem.setPrice(price);</span>
+<span class="fc" id="L73">                        persist();</span>
+<span class="fc" id="L74">                        return true;</span>
+                    }
+<span class="fc" id="L76">                }</span>
+            }
+<span class="fc" id="L78">        }</span>
+<span class="fc" id="L79">        return false;</span>
+    }
+
+    private void load() {
+<span class="fc" id="L83">        try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(storageFile))) {</span>
+<span class="fc" id="L84">            Object data = in.readObject();</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (!(data instanceof List&lt;?&gt; list)) throw new IOException(&quot;Invalid restaurant file format.&quot;);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (Object item : list) {</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                if (!(item instanceof Restaurant)) throw new IOException(&quot;Invalid restaurant record.&quot;);</span>
+<span class="fc" id="L88">                restaurants.add((Restaurant) item);</span>
+<span class="fc" id="L89">            }</span>
+<span class="fc" id="L90">        } catch (IOException | ClassNotFoundException ex) {</span>
+<span class="fc" id="L91">            throw new IllegalStateException(&quot;Could not load restaurants from &quot; + storageFile.toAbsolutePath(), ex);</span>
+<span class="fc" id="L92">        }</span>
+<span class="fc" id="L93">    }</span>
+
+    private void persist() {
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (storageFile == null) return;</span>
+        try {
+<span class="fc" id="L98">            Path absolute = storageFile.toAbsolutePath();</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">            if (absolute.getParent() != null) Files.createDirectories(absolute.getParent());</span>
+<span class="fc" id="L100">            try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(absolute))) {</span>
+<span class="fc" id="L101">                out.writeObject(new ArrayList&lt;&gt;(restaurants));</span>
+            }
+<span class="nc" id="L103">        } catch (IOException ex) {</span>
+<span class="nc" id="L104">            throw new IllegalStateException(&quot;Could not save restaurants to &quot; + storageFile.toAbsolutePath(), ex);</span>
+<span class="fc" id="L105">        }</span>
+<span class="fc" id="L106">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

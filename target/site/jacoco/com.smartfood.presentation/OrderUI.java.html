@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderUI.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.presentation</a> &gt; <span class="el_source">OrderUI.java</span></div><h1>OrderUI.java</h1><pre class="source lang-java linenums">package com.smartfood.presentation;
+
+import com.smartfood.application.OrderService;
+import com.smartfood.domain.DeliveryAddress;
+import com.smartfood.domain.MenuItem;
+import com.smartfood.domain.Order;
+import com.smartfood.domain.OrderType;
+import com.smartfood.domain.DeliveryPricingConfig;
+import com.smartfood.domain.OrderTypeRules;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import com.smartfood.domain.Restaurant;
+import com.smartfood.domain.User;
+import com.smartfood.exception.OrderValidationException;
+import com.smartfood.persistence.OrderRepository;
+import com.smartfood.notification.InAppNotificationService;
+import com.smartfood.notification.EmailNotificationService;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** Arabic order creation screen with live total and delivery validation. */
+public class OrderUI extends JFrame {
+    private final User customer;
+    private final Restaurant restaurant;
+    private final OrderService orderService;
+    private final OrderRepository orderRepository;
+<span class="nc" id="L30">    private final Map&lt;MenuItem, JSpinner&gt; quantityFields = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L31">    private final JComboBox&lt;String&gt; cityField = new JComboBox&lt;&gt;(new String[]{&quot;نابلس&quot;, &quot;رام الله&quot;, &quot;القدس&quot;, &quot;الخليل&quot;, &quot;جنين&quot;});</span>
+<span class="nc" id="L32">    private final JTextField streetField = new JTextField();</span>
+<span class="nc" id="L33">    private final JLabel totalLabel = new JLabel();</span>
+<span class="nc" id="L34">    private final JComboBox&lt;OrderType&gt; orderTypeField = new JComboBox&lt;&gt;(OrderType.values());</span>
+<span class="nc" id="L35">    private final JTextField scheduledField = new JTextField(LocalDateTime.now().plusHours(2).withSecond(0).withNano(0).format(DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm&quot;)));</span>
+<span class="nc" id="L36">    private final DeliveryPricingConfig pricingConfig = DeliveryPricingConfig.load();</span>
+<span class="nc" id="L37">    private final JSpinner distanceField = new JSpinner(new SpinnerNumberModel(5.0, 0.0, 200.0, 0.5));</span>
+
+<span class="nc" id="L39">    public OrderUI(User customer, Restaurant restaurant, OrderService orderService, OrderRepository orderRepository) {</span>
+<span class="nc" id="L40">        this.customer = customer; this.restaurant = restaurant; this.orderService = orderService; this.orderRepository = orderRepository;</span>
+<span class="nc" id="L41">        setTitle(&quot;سمارت فود | تقديم طلب&quot;); setSize(1000, 720); setMinimumSize(new Dimension(820, 620));</span>
+<span class="nc" id="L42">        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); setLocationRelativeTo(null); buildUI();</span>
+<span class="nc" id="L43">    }</span>
+
+    private void buildUI() {
+<span class="nc" id="L46">        JPanel root = new JPanel(new BorderLayout()); root.setBackground(UiStyle.CREAM);</span>
+<span class="nc" id="L47">        JPanel header = new JPanel(new BorderLayout()); header.setBackground(UiStyle.ORANGE); header.setBorder(new EmptyBorder(18, 25, 18, 25));</span>
+<span class="nc" id="L48">        JLabel title = new JLabel(&quot;تقديم طلبك&quot;); title.setFont(UiStyle.TITLE); title.setForeground(Color.WHITE);</span>
+<span class="nc" id="L49">        JLabel rest = new JLabel(UiStyle.arabicRestaurant(restaurant.getName()) + &quot;   🍴&quot;); rest.setFont(UiStyle.MEDIUM); rest.setForeground(Color.WHITE);</span>
+<span class="nc" id="L50">        header.add(title, BorderLayout.EAST); header.add(rest, BorderLayout.WEST); root.add(header, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L52">        JPanel content = new JPanel(new BorderLayout(0, 16)); content.setBackground(UiStyle.CREAM); content.setBorder(new EmptyBorder(18, 24, 20, 24));</span>
+<span class="nc" id="L53">        JPanel heading = new JPanel(new BorderLayout()); heading.setOpaque(false);</span>
+<span class="nc" id="L54">        JLabel menuTitle = new JLabel(&quot;قائمة الطعام&quot;); menuTitle.setFont(new Font(&quot;Tahoma&quot;, Font.BOLD, 20)); menuTitle.setForeground(UiStyle.INK);</span>
+<span class="nc" id="L55">        JLabel hint = new JLabel(&quot;حددي الكمية لكل صنف، والمجموع يتحدث تلقائياً&quot;); hint.setFont(UiStyle.REGULAR); hint.setForeground(UiStyle.MUTED);</span>
+<span class="nc" id="L56">        heading.add(menuTitle, BorderLayout.EAST); heading.add(hint, BorderLayout.WEST);</span>
+<span class="nc" id="L57">        JPanel center = new JPanel(new BorderLayout(0, 10)); center.setOpaque(false); center.add(heading, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L59">        JPanel list = new JPanel(); list.setBackground(Color.WHITE); list.setBorder(BorderFactory.createLineBorder(new Color(245, 211, 184))); list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        for (MenuItem item : restaurant.getMenuItems()) {</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">            if (!item.isAvailable()) continue;</span>
+<span class="nc" id="L62">            list.add(itemRow(item)); list.add(new JSeparator());</span>
+<span class="nc" id="L63">        }</span>
+<span class="nc" id="L64">        JScrollPane scroll = new JScrollPane(list); scroll.setBorder(null); scroll.getVerticalScrollBar().setUnitIncrement(16); center.add(scroll, BorderLayout.CENTER);</span>
+<span class="nc" id="L65">        content.add(center, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L67">        JPanel bottom = new JPanel(); bottom.setOpaque(false); bottom.setLayout(new BoxLayout(bottom, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L68">        JPanel addressBox = new JPanel(new GridBagLayout()); addressBox.setBackground(Color.WHITE); addressBox.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(245, 211, 184)), new EmptyBorder(12, 14, 12, 14)));</span>
+<span class="nc" id="L69">        GridBagConstraints c = new GridBagConstraints(); c.insets = new Insets(5, 8, 5, 8); c.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L70">        c.gridx=3; c.gridy=0; c.weightx=0; addressBox.add(label(&quot;معلومات التوصيل&quot;), c);</span>
+<span class="nc" id="L71">        c.gridx=2; c.gridy=1; addressBox.add(label(&quot;المدينة&quot;), c); c.gridx=1; c.weightx=0.6; cityField.setFont(UiStyle.REGULAR); addressBox.add(cityField,c);</span>
+<span class="nc" id="L72">        c.gridx=0; c.weightx=0; addressBox.add(label(&quot;عنوان الشارع&quot;),c); c.gridx= -1;</span>
+<span class="nc" id="L73">        c.gridx=0; c.gridy=2; c.gridwidth=4; c.weightx=1; streetField.setFont(UiStyle.REGULAR); streetField.setPreferredSize(new Dimension(250, 36)); streetField.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(235,192,161)), new EmptyBorder(5,8,5,8))); addressBox.add(streetField,c);</span>
+<span class="nc" id="L74">        bottom.add(addressBox); bottom.add(Box.createVerticalStrut(8));</span>
+<span class="nc" id="L75">        JPanel deliveryTypeBox = new JPanel(new GridBagLayout()); deliveryTypeBox.setBackground(Color.WHITE);</span>
+<span class="nc" id="L76">        deliveryTypeBox.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(245,211,184)), new EmptyBorder(8,12,8,12)));</span>
+<span class="nc" id="L77">        GridBagConstraints dt = new GridBagConstraints(); dt.insets=new Insets(4,7,4,7); dt.fill=GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L78">        dt.gridx=3;dt.gridy=0;deliveryTypeBox.add(label(&quot;نوع الطلب&quot;),dt);dt.gridx=2;orderTypeField.setFont(UiStyle.REGULAR);deliveryTypeBox.add(orderTypeField,dt);</span>
+<span class="nc" id="L79">        dt.gridx=1;deliveryTypeBox.add(label(&quot;وقت مجدول (yyyy-MM-dd HH:mm)&quot;),dt);dt.gridx=0;scheduledField.setFont(UiStyle.REGULAR);scheduledField.setPreferredSize(new Dimension(160,30));deliveryTypeBox.add(scheduledField,dt);</span>
+<span class="nc" id="L80">        dt.gridx=3;dt.gridy=1;deliveryTypeBox.add(label(&quot;مسافة التوصيل التقديرية (كم)&quot;),dt);dt.gridx=2;distanceField.setFont(UiStyle.REGULAR);deliveryTypeBox.add(distanceField,dt);</span>
+<span class="nc" id="L81">        JLabel typeHint=label(&quot;Standard عادي | Express مستعجل برسوم إضافية | Scheduled بوقت مستقبلي&quot;);dt.gridx=0;dt.gridy=1;dt.gridwidth=2;deliveryTypeBox.add(typeHint,dt);</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        orderTypeField.addActionListener(e-&gt;{scheduledField.setEnabled(orderTypeField.getSelectedItem()==OrderType.SCHEDULED);updateTotal();});</span>
+<span class="nc" id="L83">        distanceField.addChangeListener(e-&gt;updateTotal()); scheduledField.setEnabled(false);</span>
+<span class="nc" id="L84">        bottom.add(deliveryTypeBox); bottom.add(Box.createVerticalStrut(10));</span>
+
+<span class="nc" id="L86">        JPanel actionRow = new JPanel(new BorderLayout(12, 0)); actionRow.setOpaque(false);</span>
+<span class="nc" id="L87">        totalLabel.setFont(new Font(&quot;Tahoma&quot;, Font.BOLD, 20)); totalLabel.setForeground(UiStyle.ORANGE_DARK);</span>
+<span class="nc" id="L88">        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0)); buttons.setOpaque(false);</span>
+<span class="nc" id="L89">        JButton history = UiStyle.button(&quot;طلباتي&quot;, false); history.addActionListener(e -&gt; new OrdersUI(customer, orderService, orderRepository).setVisible(true));</span>
+<span class="nc" id="L90">        JButton place = UiStyle.button(&quot;تأكيد الطلب  ✓&quot;, true); place.addActionListener(e -&gt; placeOrder());</span>
+<span class="nc" id="L91">        buttons.add(history); buttons.add(place); actionRow.add(totalLabel, BorderLayout.EAST); actionRow.add(buttons, BorderLayout.WEST);</span>
+<span class="nc" id="L92">        bottom.add(actionRow); content.add(bottom, BorderLayout.SOUTH);</span>
+<span class="nc" id="L93">        root.add(content, BorderLayout.CENTER); UiStyle.rtl(root); setContentPane(root); updateTotal();</span>
+<span class="nc" id="L94">    }</span>
+
+    private JPanel itemRow(MenuItem item) {
+<span class="nc" id="L97">        JPanel row = new JPanel(new BorderLayout(14, 0)); row.setBackground(Color.WHITE); row.setBorder(new EmptyBorder(12, 14, 12, 14)); row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));</span>
+<span class="nc bnc" id="L98" title="All 6 branches missed.">        String image = item.getName().contains(&quot;Burger&quot;) ? &quot;burger.jpg&quot; : item.getName().contains(&quot;Mushroom&quot;) ? &quot;pasta.jpg&quot; : item.getName().contains(&quot;Pepperoni&quot;) ? &quot;pepperoni.jpg&quot; : &quot;pizza.jpg&quot;;</span>
+<span class="nc" id="L99">        JLabel photo = new JLabel(UiStyle.image(image, 105, 85)); photo.setPreferredSize(new Dimension(105,85)); row.add(photo, BorderLayout.WEST);</span>
+<span class="nc" id="L100">        JPanel detail = new JPanel(); detail.setOpaque(false); detail.setLayout(new BoxLayout(detail, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L101">        JLabel name = new JLabel(UiStyle.arabicItem(item.getName())); name.setFont(new Font(&quot;Tahoma&quot;, Font.BOLD, 16)); name.setForeground(UiStyle.INK);</span>
+<span class="nc" id="L102">        JLabel description = new JLabel(description(item)); description.setFont(new Font(&quot;Tahoma&quot;, Font.PLAIN, 11)); description.setForeground(UiStyle.MUTED);</span>
+<span class="nc" id="L103">        JLabel price = new JLabel(String.format(&quot;%.2f شيكل&quot;, item.getPrice())); price.setFont(UiStyle.MEDIUM); price.setForeground(UiStyle.ORANGE_DARK);</span>
+<span class="nc" id="L104">        detail.add(name); detail.add(Box.createVerticalStrut(5)); detail.add(description); detail.add(Box.createVerticalStrut(6)); detail.add(price); row.add(detail, BorderLayout.CENTER);</span>
+<span class="nc" id="L105">        JPanel quantityPanel = new JPanel(); quantityPanel.setOpaque(false); quantityPanel.setLayout(new BoxLayout(quantityPanel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L106">        JLabel qLabel = new JLabel(&quot;الكمية&quot;); qLabel.setFont(UiStyle.REGULAR); qLabel.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+<span class="nc" id="L107">        JSpinner spinner = new JSpinner(new SpinnerNumberModel(0, 0, 99, 1)); spinner.setFont(UiStyle.MEDIUM); spinner.setPreferredSize(new Dimension(78, 34)); spinner.setMaximumSize(new Dimension(78, 34));</span>
+<span class="nc" id="L108">        spinner.addChangeListener(e -&gt; updateTotal()); quantityFields.put(item, spinner);</span>
+<span class="nc" id="L109">        quantityPanel.add(qLabel); quantityPanel.add(Box.createVerticalStrut(7)); quantityPanel.add(spinner); row.add(quantityPanel, BorderLayout.EAST);</span>
+<span class="nc" id="L110">        return row;</span>
+    }
+
+    private String description(MenuItem item) {
+<span class="nc bnc" id="L114" title="All 2 branches missed.">        if (item.getName().contains(&quot;Burger&quot;)) return &quot;برغر طازج مع إضافات مميزة&quot;;</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">        if (item.getName().contains(&quot;Pepperoni&quot;)) return &quot;بيتزا مع شرائح البيبروني والجبنة&quot;;</span>
+<span class="nc bnc" id="L116" title="All 2 branches missed.">        if (item.getName().contains(&quot;Mushroom&quot;)) return &quot;بيتزا بالفطر والجبنة&quot;;</span>
+<span class="nc" id="L117">        return &quot;بيتزا إيطالية مع الموزاريلا والريحان الطازج&quot;;</span>
+    }
+
+<span class="nc" id="L120">    private JLabel label(String text) { JLabel l = new JLabel(text); l.setFont(UiStyle.MEDIUM); l.setForeground(UiStyle.INK); return l; }</span>
+
+    private Map&lt;MenuItem, Integer&gt; selectedItems() {
+<span class="nc" id="L123">        Map&lt;MenuItem, Integer&gt; selected = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc bnc" id="L124" title="All 4 branches missed.">        for (Map.Entry&lt;MenuItem, JSpinner&gt; e : quantityFields.entrySet()) { int q=(Integer)e.getValue().getValue(); if(q&gt;0) selected.put(e.getKey(),q); }</span>
+<span class="nc" id="L125">        return selected;</span>
+    }
+    private void updateTotal() {
+<span class="nc bnc" id="L128" title="All 2 branches missed.">        double total=0; for (Map.Entry&lt;MenuItem,JSpinner&gt; e:quantityFields.entrySet()) total += e.getKey().getPrice()*(Integer)e.getValue().getValue();</span>
+<span class="nc" id="L129">        OrderType selectedType=(OrderType)orderTypeField.getSelectedItem();</span>
+<span class="nc" id="L130">        double fee=pricingConfig.calculateFee(selectedType,(Double)distanceField.getValue());</span>
+<span class="nc" id="L131">        totalLabel.setText(String.format(&quot;الطعام: %.2f + التوصيل: %.2f = %.2f شيكل | الحد الأدنى للطعام: %.2f&quot;, total, fee, total+fee, restaurant.getMinimumOrderValue()));</span>
+<span class="nc" id="L132">    }</span>
+    private void placeOrder() {
+<span class="nc bnc" id="L134" title="All 6 branches missed.">        String city = switch (String.valueOf(cityField.getSelectedItem())) { case &quot;نابلس&quot; -&gt; &quot;Nablus&quot;; case &quot;رام الله&quot; -&gt; &quot;Ramallah&quot;; case &quot;القدس&quot; -&gt; &quot;Jerusalem&quot;; case &quot;الخليل&quot; -&gt; &quot;Hebron&quot;; case &quot;جنين&quot; -&gt; &quot;Jenin&quot;; default -&gt; &quot;&quot;; };</span>
+<span class="nc" id="L135">        DeliveryAddress address = new DeliveryAddress(city, streetField.getText().trim());</span>
+        try {
+<span class="nc" id="L137">            OrderType selectedType=(OrderType)orderTypeField.getSelectedItem();</span>
+<span class="nc" id="L138">            LocalDateTime scheduled=null;</span>
+<span class="nc bnc" id="L139" title="All 2 branches missed.">            if(selectedType==OrderType.SCHEDULED){try{scheduled=LocalDateTime.parse(scheduledField.getText().trim(),DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm&quot;));}catch(Exception invalid){throw new IllegalArgumentException(&quot;اكتبي وقتاً بالصيغة yyyy-MM-dd HH:mm&quot;);}}</span>
+<span class="nc" id="L140">            OrderTypeRules.validate(selectedType,scheduled);</span>
+<span class="nc" id="L141">            double fee=pricingConfig.calculateFee(selectedType,(Double)distanceField.getValue());</span>
+<span class="nc" id="L142">            Order order = orderService.placeOrder(customer, restaurant, selectedItems(), address, selectedType, scheduled, fee, (Double)distanceField.getValue());</span>
+         // Notify manager when a new order is created
+            try {
+<span class="nc" id="L145">                EmailNotificationService.fromEnvironment().notifyManager(</span>
+                    &quot;تم استلام طلب جديد!\n&quot;
+<span class="nc" id="L147">                    + &quot;رقم الطلب: #&quot; + order.getId() + &quot;\n&quot;</span>
+<span class="nc" id="L148">                    + &quot;المطعم: &quot; + restaurant.getName() + &quot;\n&quot;</span>
+<span class="nc" id="L149">                    + &quot;الإجمالي: &quot; + String.format(&quot;%.2f شيكل&quot;, order.getGrandTotal()) + &quot;\n&quot;</span>
+<span class="nc" id="L150">                    + &quot;نوع الطلب: &quot; + order.getOrderType()</span>
+                );
+<span class="nc" id="L152">            } catch (Exception ex) {</span>
+<span class="nc" id="L153">                System.err.println(&quot;Failed to notify manager about new order: &quot; + ex.getMessage());</span>
+<span class="nc" id="L154">            }</span>
+<span class="nc" id="L155">            new InAppNotificationService().notifyOrderCustomer(order, &quot;تم استلام طلبك&quot;, &quot;تم تسجيل طلبك بنجاح. نوع الطلب: &quot; + order.getOrderType() + &quot;، والحالة الحالية: &quot; + order.getStatus() + &quot;.&quot;);</span>
+<span class="nc" id="L156">            StringBuilder items = new StringBuilder();</span>
+<span class="nc" id="L157">            order.getItems().forEach(i -&gt; items.append(&quot;• &quot;).append(UiStyle.arabicItem(i.getMenuItem().getName())).append(&quot; × &quot;).append(i.getQuantity()).append(&quot;\n&quot;));</span>
+<span class="nc bnc" id="L158" title="All 2 branches missed.">            JOptionPane.showMessageDialog(this, &quot;تم تقديم طلبك بنجاح!\n\nرقم الطلب: #&quot; + order.getId() + &quot;\n&quot; + items + &quot;\nنوع الطلب: &quot; + order.getOrderType() + (order.getScheduledTime()==null?&quot;&quot;:&quot;\nوقت التوصيل: &quot;+order.getScheduledTime().format(DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm&quot;))) + &quot;\nرسوم التوصيل: &quot; + String.format(&quot;%.2f شيكل&quot;,order.getDeliveryFee()) + &quot;\nالإجمالي: &quot; + String.format(&quot;%.2f شيكل&quot;, order.getGrandTotal()) + &quot;\nالحالة: &quot; + UiStyle.arabicStatus(order.getStatus()), &quot;تم تأكيد الطلب&quot;, JOptionPane.INFORMATION_MESSAGE, UiStyle.image(&quot;pizza.jpg&quot;, 64, 64));</span>
+<span class="nc" id="L159">            quantityFields.values().forEach(s -&gt; s.setValue(0)); streetField.setText(&quot;&quot;); updateTotal();</span>
+<span class="nc" id="L160">        } catch (IllegalArgumentException ex) {</span>
+<span class="nc" id="L161">            JOptionPane.showMessageDialog(this, ex.getMessage(), &quot;بيانات الطلب غير صحيحة&quot;, JOptionPane.ERROR_MESSAGE);</span>
+<span class="nc" id="L162">        } catch (OrderValidationException ex) {</span>
+<span class="nc" id="L163">            JOptionPane.showMessageDialog(this, arabicError(ex.getMessage()), &quot;تعذّر تقديم الطلب&quot;, JOptionPane.ERROR_MESSAGE);</span>
+<span class="nc" id="L164">        }</span>
+<span class="nc" id="L165">    }</span>
+    private String arabicError(String message) {
+<span class="nc bnc" id="L167" title="All 2 branches missed.">        if (message.contains(&quot;cannot be empty&quot;)) return &quot;لا يمكن تقديم طلب فارغ. اختاري صنفاً واحداً على الأقل.&quot;;</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        if (message.contains(&quot;Quantity&quot;)) return &quot;الكمية غير صحيحة. يجب أن تكون أكبر من صفر.&quot;;</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">        if (message.contains(&quot;Unavailable&quot;)) return &quot;أحد الأصناف غير متوفر حالياً.&quot;;</span>
+<span class="nc bnc" id="L170" title="All 2 branches missed.">        if (message.contains(&quot;minimum order&quot;)) return &quot;قيمة الطلب أقل من الحد الأدنى للمطعم.&quot;;</span>
+<span class="nc bnc" id="L171" title="All 2 branches missed.">        if (message.contains(&quot;delivery address&quot;)) return &quot;يرجى إدخال عنوان توصيل صحيح.&quot;;</span>
+<span class="nc bnc" id="L172" title="All 2 branches missed.">        if (message.contains(&quot;delivery zone&quot;)) return &quot;عذراً، المطعم لا يوصل إلى المنطقة المحددة.&quot;;</span>
+<span class="nc bnc" id="L173" title="All 2 branches missed.">        if (message.contains(&quot;closed&quot;)) return &quot;المطعم مغلق حالياً.&quot;;</span>
+<span class="nc" id="L174">        return &quot;تعذّر تقديم الطلب: &quot; + message;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

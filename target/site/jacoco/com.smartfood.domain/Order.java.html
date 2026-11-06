@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Order.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.domain</a> &gt; <span class="el_source">Order.java</span></div><h1>Order.java</h1><pre class="source lang-java linenums">package com.smartfood.domain;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Represents a food delivery order, including the customer-selected delivery type. */
+public class Order implements Serializable {
+    private static final long serialVersionUID = -2947497910228615623L;
+    private final int id;
+    private final User customer;
+    private final Restaurant restaurant;
+    private final List&lt;OrderItem&gt; items;
+    private final DeliveryAddress deliveryAddress;
+    private final double total;
+    private OrderStatus status;
+    private OrderType orderType;
+    private LocalDateTime scheduledTime;
+    private double deliveryFee;
+    private double deliveryDistanceKm;
+    /** May be null when loading orders saved by earlier versions. */
+<span class="fc" id="L24">    private List&lt;OrderStatusEvent&gt; statusHistory = new ArrayList&lt;&gt;();</span>
+
+    public Order(int id, User customer, Restaurant restaurant, List&lt;OrderItem&gt; items, DeliveryAddress deliveryAddress) {
+<span class="fc" id="L27">        this(id, customer, restaurant, items, deliveryAddress, OrderType.STANDARD, null, 0.0, 5.0);</span>
+<span class="fc" id="L28">    }</span>
+    public Order(int id, User customer, Restaurant restaurant, List&lt;OrderItem&gt; items, DeliveryAddress deliveryAddress,
+                 OrderType orderType, LocalDateTime scheduledTime, double deliveryFee) {
+<span class="nc" id="L31">        this(id, customer, restaurant, items, deliveryAddress, orderType, scheduledTime, deliveryFee, 5.0);</span>
+<span class="nc" id="L32">    }</span>
+    public Order(int id, User customer, Restaurant restaurant, List&lt;OrderItem&gt; items, DeliveryAddress deliveryAddress,
+<span class="fc" id="L34">                 OrderType orderType, LocalDateTime scheduledTime, double deliveryFee, double deliveryDistanceKm) {</span>
+<span class="pc bpc" id="L35" title="2 of 4 branches missed.">        if (deliveryFee &lt; 0 || !Double.isFinite(deliveryFee)) throw new IllegalArgumentException(&quot;Delivery fee must be non-negative&quot;);</span>
+<span class="pc bpc" id="L36" title="2 of 4 branches missed.">        if (!Double.isFinite(deliveryDistanceKm) || deliveryDistanceKm &lt; 0) throw new IllegalArgumentException(&quot;Delivery distance must be non-negative&quot;);</span>
+<span class="fc" id="L37">        OrderTypeRules.validate(orderType, scheduledTime);</span>
+<span class="fc" id="L38">        this.id=id; this.customer=customer; this.restaurant=restaurant; this.items=new ArrayList&lt;&gt;(items);</span>
+<span class="fc" id="L39">        this.deliveryAddress=deliveryAddress; this.total=calculateTotal(); this.status=OrderStatus.PENDING;</span>
+<span class="fc" id="L40">        this.orderType=orderType; this.scheduledTime=scheduledTime; this.deliveryFee=deliveryFee; this.deliveryDistanceKm=deliveryDistanceKm;</span>
+<span class="fc" id="L41">        this.statusHistory.add(new OrderStatusEvent(OrderStatus.PENDING, LocalDateTime.now(), &quot;تم إنشاء الطلب&quot;));</span>
+<span class="fc" id="L42">    }</span>
+<span class="fc" id="L43">    private double calculateTotal(){return items.stream().mapToDouble(OrderItem::getSubtotal).sum();}</span>
+<span class="pc" id="L44">    public int getId(){return id;} public User getCustomer(){return customer;} public Restaurant getRestaurant(){return restaurant;}</span>
+<span class="pc" id="L45">    public List&lt;OrderItem&gt; getItems(){return Collections.unmodifiableList(items);} public DeliveryAddress getDeliveryAddress(){return deliveryAddress;}</span>
+<span class="fc" id="L46">    public double getTotal(){return total;} public int getTotalItemCount(){return items.stream().mapToInt(OrderItem::getQuantity).sum();} public double getGrandTotal(){return total + getDeliveryFee();} public OrderStatus getStatus(){return status;}</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">    public OrderType getOrderType(){return orderType == null ? OrderType.STANDARD : orderType;}</span>
+<span class="pc" id="L48">    public LocalDateTime getScheduledTime(){return scheduledTime;} public double getDeliveryFee(){return deliveryFee;}</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">    public double getDeliveryDistanceKm(){return deliveryDistanceKm &gt; 0 ? deliveryDistanceKm : 5.0;}</span>
+<span class="fc bfc" id="L50" title="All 4 branches covered.">    public void setDeliveryFee(double value){if(!Double.isFinite(value)||value&lt;0)throw new IllegalArgumentException(&quot;Delivery fee must be non-negative&quot;);deliveryFee=Math.round(value*100.0)/100.0;}</span>
+    public synchronized List&lt;OrderStatusEvent&gt; getStatusHistory() {
+<span class="pc bpc" id="L52" title="2 of 4 branches missed.">        if (statusHistory == null || statusHistory.isEmpty()) {</span>
+<span class="nc" id="L53">            List&lt;OrderStatusEvent&gt; legacy = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">            legacy.add(new OrderStatusEvent(status == null ? OrderStatus.PENDING : status, LocalDateTime.now(), &quot;الحالة الحالية من طلب محفوظ سابقاً&quot;));</span>
+<span class="nc" id="L55">            return Collections.unmodifiableList(legacy);</span>
+        }
+<span class="fc" id="L57">        return Collections.unmodifiableList(new ArrayList&lt;&gt;(statusHistory));</span>
+    }
+<span class="fc bfc" id="L59" title="All 2 branches covered.">    public synchronized void cancel(){if(status!=OrderStatus.PENDING)throw new IllegalStateException(&quot;Only pending orders can be cancelled.&quot;);setStatus(OrderStatus.CANCELLED);}</span>
+    public synchronized void setStatus(OrderStatus status){
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if(status==null)throw new IllegalArgumentException(&quot;Status is required&quot;);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if(this.status == status) return;</span>
+<span class="fc" id="L63">        OrderStatus previous = this.status;</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if(statusHistory==null) statusHistory=new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L65" title="3 of 4 branches missed.">        if(statusHistory.isEmpty() &amp;&amp; previous != null) statusHistory.add(new OrderStatusEvent(previous, LocalDateTime.now(), &quot;الحالة السابقة للطلب&quot;));</span>
+<span class="fc" id="L66">        this.status=status;</span>
+<span class="fc" id="L67">        statusHistory.add(new OrderStatusEvent(status, LocalDateTime.now(), &quot;تم تحديث حالة الطلب إلى &quot; + status));</span>
+<span class="fc" id="L68">    }</span>
+<span class="fc" id="L69">    @Override public String toString(){return &quot;Order #&quot;+id+&quot; - &quot;+getOrderType()+&quot; - &quot;+status+&quot; - &quot;+String.format(&quot;%.2f&quot;,getGrandTotal())+&quot; ILS&quot;;}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

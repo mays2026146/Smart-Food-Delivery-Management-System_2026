@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RestaurantService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.application</a> &gt; <span class="el_source">RestaurantService.java</span></div><h1>RestaurantService.java</h1><pre class="source lang-java linenums">package com.smartfood.application;
+
+import com.smartfood.domain.MenuItem;
+import com.smartfood.domain.Restaurant;
+import com.smartfood.persistence.RestaurantRepository;
+
+import java.util.List;
+
+/**
+ * Provides restaurant and menu-related business operations.
+ */
+public class RestaurantService {
+
+    private final RestaurantRepository restaurantRepository;
+
+    /**
+     * Creates a restaurant service.
+     *
+     * @param restaurantRepository repository used to access restaurant data
+     */
+<span class="fc" id="L21">    public RestaurantService(RestaurantRepository restaurantRepository) {</span>
+<span class="fc" id="L22">        this.restaurantRepository = restaurantRepository;</span>
+<span class="fc" id="L23">    }</span>
+
+    /**
+     * Returns only restaurants that are currently open.
+     *
+     * @return list of open restaurants
+     */
+    /** Returns every restaurant for manager administration. */
+    public List&lt;Restaurant&gt; getAllRestaurants() {
+<span class="fc" id="L32">        return restaurantRepository.findAll();</span>
+    }
+
+    /** Allows a manager-facing UI to change the restaurant availability flag. */
+    public boolean setRestaurantOpen(int restaurantId, boolean open) {
+<span class="fc" id="L37">        return restaurantRepository.setOpen(restaurantId, open);</span>
+    }
+
+    /** Changes an item's availability and price for manager menu administration. */
+    public boolean updateMenuItem(int restaurantId, int menuItemId, boolean available, double price) {
+<span class="fc" id="L42">        return restaurantRepository.updateMenuItem(restaurantId, menuItemId, available, price);</span>
+    }
+
+    public List&lt;Restaurant&gt; getAvailableRestaurants() {
+<span class="fc" id="L46">        return restaurantRepository.findAll()</span>
+<span class="fc" id="L47">                .stream()</span>
+<span class="fc" id="L48">                .filter(Restaurant::isOpen)</span>
+<span class="fc" id="L49">                .toList();</span>
+    }
+
+    /**
+     * Returns only available menu items for a restaurant.
+     *
+     * @param restaurant restaurant whose menu is requested
+     * @return list of available menu items
+     */
+    public List&lt;MenuItem&gt; getAvailableMenuItems(Restaurant restaurant) {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (restaurant == null) {</span>
+<span class="fc" id="L60">            return List.of();</span>
+        }
+<span class="fc" id="L62">        return restaurant.getAvailableMenuItems();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

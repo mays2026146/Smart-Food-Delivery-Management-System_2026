@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EmailNotificationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.notification</a> &gt; <span class="el_source">EmailNotificationService.java</span></div><h1>EmailNotificationService.java</h1><pre class="source lang-java linenums">
+package com.smartfood.notification;
+
+import com.smartfood.domain.Order;
+import com.smartfood.domain.OrderStatus;
+
+public class EmailNotificationService implements NotificationService {
+
+    private final EmailService emailService;
+    private final String customerEmail;
+    private final String managerEmail;
+
+    public EmailNotificationService(
+            EmailService emailService,
+            String customerEmail,
+<span class="fc" id="L16">            String managerEmail) {</span>
+
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        if (emailService == null) {</span>
+<span class="fc" id="L19">            throw new IllegalArgumentException(&quot;EmailService is required&quot;);</span>
+        }
+
+<span class="fc" id="L22">        this.emailService = emailService;</span>
+<span class="fc" id="L23">        this.customerEmail = customerEmail;</span>
+<span class="fc" id="L24">        this.managerEmail = managerEmail;</span>
+<span class="fc" id="L25">    }</span>
+
+    public static EmailNotificationService fromEnvironment() {
+
+<span class="nc" id="L29">        String username = System.getenv(&quot;EMAIL_USERNAME&quot;);</span>
+<span class="nc" id="L30">        String password = System.getenv(&quot;EMAIL_PASSWORD&quot;);</span>
+
+<span class="nc" id="L32">        String customer = System.getenv(&quot;EMAIL_CUSTOMER&quot;);</span>
+<span class="nc" id="L33">        String manager = System.getenv(&quot;EMAIL_MANAGER&quot;);</span>
+
+<span class="nc" id="L35">        EmailService service = new EmailService(username, password);</span>
+
+<span class="nc" id="L37">        return new EmailNotificationService(service, customer, manager);</span>
+    }
+
+    @Override
+    public void notifyCustomer(Order order, String message) {
+<span class="fc" id="L42">        send(customerEmail, &quot;Smart Food - Order Update&quot;, message);</span>
+<span class="fc" id="L43">    }</span>
+
+    @Override
+    public void notifyRestaurant(Order order, String message) {
+        // Restaurant email is not used in this project.
+<span class="fc" id="L48">    }</span>
+
+    @Override
+    public void notifyDriver(Order order, String message) {
+        // Driver email is not used in this project.
+<span class="fc" id="L53">    }</span>
+
+    @Override
+    public void notifyStatusChanged(
+            Order order,
+            OrderStatus previous,
+            OrderStatus current) {
+
+<span class="fc" id="L61">        String message = &quot;Order #&quot; + order.getId()</span>
+                + &quot;\nPrevious status: &quot; + previous
+                + &quot;\nNew status: &quot; + current;
+
+<span class="fc" id="L65">        send(customerEmail, &quot;Your Order Status Changed&quot;, message);</span>
+<span class="fc" id="L66">        send(managerEmail, &quot;Smart Food - Order Status Update&quot;, message);</span>
+<span class="fc" id="L67">    }</span>
+
+    public void notifyManager(String message) {
+<span class="fc" id="L70">        send(managerEmail, &quot;Smart Food - Order Update&quot;, message);</span>
+<span class="fc" id="L71">    }</span>
+    
+    public void send(String recipient, String subject, String message) {
+<span class="fc bfc" id="L74" title="All 4 branches covered.">        if (recipient != null &amp;&amp; !recipient.isBlank()) {</span>
+<span class="fc" id="L75">            emailService.sendEmail(recipient, subject, message);</span>
+        }
+<span class="fc" id="L77">    }</span>
+    
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

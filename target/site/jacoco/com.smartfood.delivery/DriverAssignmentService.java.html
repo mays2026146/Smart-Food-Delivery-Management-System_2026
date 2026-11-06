@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DriverAssignmentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.delivery</a> &gt; <span class="el_source">DriverAssignmentService.java</span></div><h1>DriverAssignmentService.java</h1><pre class="source lang-java linenums">package com.smartfood.delivery;
+
+import com.smartfood.domain.*;
+import com.smartfood.notification.NotificationService;
+import com.smartfood.strategy.DriverSelectionStrategy;
+import java.util.*;
+
+/** Assigns an available, capable driver and atomically marks that driver busy. */
+public class DriverAssignmentService {
+    private final List&lt;Driver&gt; drivers;
+    private final NotificationService notifications;
+<span class="fc" id="L12">    public DriverAssignmentService(List&lt;Driver&gt; drivers, NotificationService notifications) {</span>
+<span class="fc" id="L13">        this.drivers = new ArrayList&lt;&gt;(Objects.requireNonNull(drivers));</span>
+<span class="fc" id="L14">        this.notifications = Objects.requireNonNull(notifications);</span>
+<span class="fc" id="L15">    }</span>
+    public synchronized Driver assign(Order order, double distanceKm, DriverSelectionStrategy strategy) {
+<span class="fc bfc" id="L17" title="All 4 branches covered.">        if (order == null || strategy == null) throw new IllegalArgumentException(&quot;Order and strategy are required&quot;);</span>
+<span class="pc bpc" id="L18" title="1 of 4 branches missed.">        if (distanceKm &lt; 0 || !Double.isFinite(distanceKm)) throw new IllegalArgumentException(&quot;Distance must be a non-negative number&quot;);</span>
+<span class="fc" id="L19">        Driver driver = strategy.select(Collections.unmodifiableList(drivers), order, distanceKm);</span>
+<span class="pc bpc" id="L20" title="2 of 6 branches missed.">        if (driver == null || driver.getStatus() != DriverStatus.AVAILABLE || !driver.canDeliver(distanceKm, order.getTotalItemCount()))</span>
+<span class="fc" id="L21">            throw new IllegalStateException(&quot;لا يوجد سائق متفرغ ومناسب لهذا الطلب حالياً&quot;);</span>
+<span class="fc" id="L22">        driver.setStatus(DriverStatus.BUSY);</span>
+<span class="fc" id="L23">        notifications.notifyCustomer(order, &quot;تم تعيين السائق &quot; + driver.getName() + &quot; لطلبك&quot;);</span>
+<span class="fc" id="L24">        notifications.notifyDriver(order, &quot;تم إسناد الطلب رقم &quot; + order.getId() + &quot; إليك&quot;);</span>
+<span class="fc" id="L25">        return driver;</span>
+    }
+<span class="fc" id="L27">    public synchronized List&lt;Driver&gt; getDrivers() { return Collections.unmodifiableList(new ArrayList&lt;&gt;(drivers)); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

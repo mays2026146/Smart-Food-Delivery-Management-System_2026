@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UiStyle.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.presentation</a> &gt; <span class="el_source">UiStyle.java</span></div><h1>UiStyle.java</h1><pre class="source lang-java linenums">package com.smartfood.presentation;
+
+import javax.swing.*;
+import java.awt.*;
+import java.net.URL;
+
+/** Shared visual settings and bundled image helpers for the Arabic UI. */
+final class UiStyle {
+<span class="fc" id="L9">    static final Color ORANGE = new Color(245, 91, 18);</span>
+<span class="fc" id="L10">    static final Color ORANGE_DARK = new Color(202, 65, 8);</span>
+<span class="fc" id="L11">    static final Color CREAM = new Color(255, 247, 239);</span>
+<span class="fc" id="L12">    static final Color PEACH = new Color(255, 235, 216);</span>
+<span class="fc" id="L13">    static final Color INK = new Color(43, 37, 33);</span>
+<span class="fc" id="L14">    static final Color MUTED = new Color(119, 109, 101);</span>
+<span class="fc" id="L15">    static final Color GREEN = new Color(35, 145, 82);</span>
+<span class="fc" id="L16">    static final Font REGULAR = new Font(&quot;Tahoma&quot;, Font.PLAIN, 13);</span>
+<span class="fc" id="L17">    static final Font MEDIUM = new Font(&quot;Tahoma&quot;, Font.BOLD, 14);</span>
+<span class="fc" id="L18">    static final Font TITLE = new Font(&quot;Tahoma&quot;, Font.BOLD, 25);</span>
+
+    private UiStyle() {}
+
+    static void rtl(Component component) {
+<span class="fc" id="L23">        component.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);</span>
+<span class="fc" id="L24">    }</span>
+
+    static JButton button(String text, boolean primary) {
+<span class="fc" id="L27">        JButton b = new JButton(text);</span>
+<span class="fc" id="L28">        b.setFont(MEDIUM);</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        b.setBackground(primary ? ORANGE : Color.WHITE);</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        b.setForeground(primary ? Color.WHITE : ORANGE_DARK);</span>
+<span class="fc" id="L31">        b.setFocusPainted(false);</span>
+<span class="fc" id="L32">        b.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">                BorderFactory.createLineBorder(primary ? ORANGE : new Color(245, 190, 157)),</span>
+<span class="fc" id="L34">                BorderFactory.createEmptyBorder(10, 18, 10, 18)));</span>
+<span class="fc" id="L35">        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));</span>
+<span class="fc" id="L36">        return b;</span>
+    }
+
+    static ImageIcon image(String name, int width, int height) {
+<span class="fc" id="L40">        URL url = UiStyle.class.getResource(&quot;/images/&quot; + name);</span>
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">        if (url == null) return placeholder(width, height, name.startsWith(&quot;burger&quot;) ? &quot;🍔&quot; : &quot;🍕&quot;);</span>
+<span class="nc" id="L42">        Image img = new ImageIcon(url).getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);</span>
+<span class="nc" id="L43">        return new ImageIcon(img);</span>
+    }
+
+    private static ImageIcon placeholder(int width, int height, String emoji) {
+<span class="fc" id="L47">        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_RGB);</span>
+<span class="fc" id="L48">        Graphics2D g = image.createGraphics();</span>
+<span class="fc" id="L49">        g.setColor(PEACH); g.fillRect(0, 0, width, height);</span>
+<span class="fc" id="L50">        g.setFont(new Font(&quot;SansSerif&quot;, Font.PLAIN, Math.max(22, height / 2)));</span>
+<span class="fc" id="L51">        g.setColor(ORANGE); g.drawString(emoji, width / 3, height * 2 / 3);</span>
+<span class="fc" id="L52">        g.dispose();</span>
+<span class="fc" id="L53">        return new ImageIcon(image);</span>
+    }
+
+    static String arabicItem(String name) {
+<span class="fc bfc" id="L57" title="All 7 branches covered.">        return switch (name) {</span>
+<span class="fc" id="L58">            case &quot;Margherita Pizza&quot; -&gt; &quot;بيتزا مارغريتا&quot;;</span>
+<span class="fc" id="L59">            case &quot;Pepperoni Pizza&quot; -&gt; &quot;بيتزا بيبروني&quot;;</span>
+<span class="fc" id="L60">            case &quot;Mushroom Pizza&quot; -&gt; &quot;بيتزا بالفطر&quot;;</span>
+<span class="fc" id="L61">            case &quot;Classic Burger&quot; -&gt; &quot;برغر كلاسيك&quot;;</span>
+<span class="fc" id="L62">            case &quot;Cheese Burger&quot; -&gt; &quot;برغر بالجبنة&quot;;</span>
+<span class="fc" id="L63">            case &quot;Chicken Meal&quot; -&gt; &quot;وجبة دجاج&quot;;</span>
+<span class="fc" id="L64">            default -&gt; name;</span>
+        };
+    }
+
+    static String arabicRestaurant(String name) {
+<span class="fc bfc" id="L69" title="All 4 branches covered.">        return switch (name) {</span>
+<span class="fc" id="L70">            case &quot;Pizza House&quot; -&gt; &quot;بيتزا هاوس&quot;;</span>
+<span class="fc" id="L71">            case &quot;Burger Station&quot; -&gt; &quot;برغر ستيشن&quot;;</span>
+<span class="fc" id="L72">            case &quot;Late Night Kitchen&quot; -&gt; &quot;مطبخ آخر الليل&quot;;</span>
+<span class="fc" id="L73">            default -&gt; name;</span>
+        };
+    }
+
+    static String arabicStatus(com.smartfood.domain.OrderStatus status) {
+<span class="fc bfc" id="L78" title="All 7 branches covered.">        return switch (status) {</span>
+<span class="fc" id="L79">            case PENDING -&gt; &quot;قيد الانتظار&quot;;</span>
+<span class="fc" id="L80">            case CONFIRMED -&gt; &quot;تم التأكيد&quot;;</span>
+<span class="fc" id="L81">            case PREPARING -&gt; &quot;قيد التحضير&quot;;</span>
+<span class="fc" id="L82">            case READY -&gt; &quot;جاهز&quot;;</span>
+<span class="fc" id="L83">            case OUT_FOR_DELIVERY -&gt; &quot;في الطريق&quot;;</span>
+<span class="fc" id="L84">            case DELIVERED -&gt; &quot;تم التوصيل&quot;;</span>
+<span class="fc" id="L85">            case CANCELLED -&gt; &quot;ملغي&quot;;</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

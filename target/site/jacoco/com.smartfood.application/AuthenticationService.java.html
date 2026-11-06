@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthenticationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.application</a> &gt; <span class="el_source">AuthenticationService.java</span></div><h1>AuthenticationService.java</h1><pre class="source lang-java linenums">package com.smartfood.application;
+
+import com.smartfood.domain.User;
+import com.smartfood.exception.AuthenticationException;
+import com.smartfood.persistence.UserRepository;
+
+/**
+ * Handles authentication operations for customers and managers.
+ */
+public class AuthenticationService {
+
+    private final UserRepository userRepository;
+
+    /**
+     * Creates an authentication service.
+     *
+     * @param userRepository repository used to find users
+     */
+<span class="fc" id="L19">    public AuthenticationService(UserRepository userRepository) {</span>
+<span class="fc" id="L20">        this.userRepository = userRepository;</span>
+<span class="fc" id="L21">    }</span>
+
+    /**
+     * Authenticates a user using username and password.
+     *
+     * @param username username entered by the user
+     * @param password password entered by the user
+     * @return authenticated user
+     * @throws AuthenticationException if credentials are invalid
+     */
+    public User login(String username, String password)
+            throws AuthenticationException {
+
+<span class="fc bfc" id="L34" title="All 6 branches covered.">        if (username == null || username.isBlank()</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">                || password == null || password.isBlank()) {</span>
+<span class="fc" id="L36">            throw new AuthenticationException(</span>
+                    &quot;Username and password are required.&quot;);
+        }
+
+<span class="fc" id="L40">        User user = userRepository.findByUsername(username)</span>
+<span class="fc" id="L41">                .orElseThrow(() -&gt; new AuthenticationException(</span>
+                        &quot;Invalid username or password.&quot;));
+
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (!user.checkPassword(password)) {</span>
+<span class="fc" id="L45">            throw new AuthenticationException(</span>
+                    &quot;Invalid username or password.&quot;);
+        }
+
+<span class="fc" id="L49">        return user;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

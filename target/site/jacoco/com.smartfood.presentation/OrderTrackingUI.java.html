@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderTrackingUI.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery_Arabic_Complete</a> &gt; <a href="index.source.html" class="el_package">com.smartfood.presentation</a> &gt; <span class="el_source">OrderTrackingUI.java</span></div><h1>OrderTrackingUI.java</h1><pre class="source lang-java linenums">
+package com.smartfood.presentation;
+
+import com.smartfood.domain.*;
+import com.smartfood.persistence.DriverAssignmentRepository;
+import com.smartfood.persistence.DriverRepository;
+import com.smartfood.persistence.OrderRepository;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.util.Optional;
+
+/**
+ * Customer-facing order tracking with a timestamped status timeline
+ * and assigned-driver details.
+ */
+public final class OrderTrackingUI extends JFrame {
+
+    private final Order order;
+    private final OrderRepository orders;
+
+<span class="nc" id="L23">    private final JTextArea timeline = new JTextArea();</span>
+<span class="nc" id="L24">    private final JLabel current = new JLabel();</span>
+<span class="nc" id="L25">    private final JLabel driver = new JLabel();</span>
+
+    private final javax.swing.Timer timer;
+
+<span class="nc" id="L29">    public OrderTrackingUI(Order order, OrderRepository orders) {</span>
+<span class="nc" id="L30">        this.order = order;</span>
+<span class="nc" id="L31">        this.orders = orders;</span>
+
+<span class="nc" id="L33">        setTitle(&quot;تتبع الطلب #&quot; + order.getId());</span>
+<span class="nc" id="L34">        setSize(650, 560);</span>
+<span class="nc" id="L35">        setMinimumSize(new Dimension(540, 440));</span>
+<span class="nc" id="L36">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L37">        setDefaultCloseOperation(DISPOSE_ON_CLOSE);</span>
+
+<span class="nc" id="L39">        JPanel root = new JPanel(new BorderLayout(12, 12));</span>
+<span class="nc" id="L40">        root.setBackground(UiStyle.CREAM);</span>
+<span class="nc" id="L41">        root.setBorder(new EmptyBorder(18, 20, 18, 20));</span>
+
+<span class="nc" id="L43">        JPanel header = new JPanel(new GridLayout(0, 1, 4, 4));</span>
+<span class="nc" id="L44">        header.setBackground(UiStyle.ORANGE);</span>
+<span class="nc" id="L45">        header.setBorder(new EmptyBorder(14, 16, 14, 16));</span>
+
+<span class="nc" id="L47">        JLabel title = new JLabel(&quot;📍 تتبع الطلب #&quot; + order.getId());</span>
+<span class="nc" id="L48">        title.setFont(UiStyle.TITLE);</span>
+<span class="nc" id="L49">        title.setForeground(Color.WHITE);</span>
+
+<span class="nc" id="L51">        current.setFont(UiStyle.MEDIUM);</span>
+<span class="nc" id="L52">        current.setForeground(Color.WHITE);</span>
+
+<span class="nc" id="L54">        driver.setFont(UiStyle.REGULAR);</span>
+<span class="nc" id="L55">        driver.setForeground(Color.WHITE);</span>
+
+<span class="nc" id="L57">        header.add(title);</span>
+<span class="nc" id="L58">        header.add(current);</span>
+<span class="nc" id="L59">        header.add(driver);</span>
+
+<span class="nc" id="L61">        root.add(header, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L63">        timeline.setEditable(false);</span>
+<span class="nc" id="L64">        timeline.setFont(new Font(&quot;Tahoma&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L65">        timeline.setMargin(new Insets(12, 12, 12, 12));</span>
+
+<span class="nc" id="L67">        root.add(new JScrollPane(timeline), BorderLayout.CENTER);</span>
+
+<span class="nc" id="L69">        JLabel note = new JLabel(</span>
+            &quot;التتبع يعرض مراحل الطلب المسجلة داخل النظام، وليس GPS مباشرًا.&quot;
+        );
+<span class="nc" id="L72">        note.setFont(UiStyle.REGULAR);</span>
+<span class="nc" id="L73">        note.setForeground(UiStyle.MUTED);</span>
+
+<span class="nc" id="L75">        root.add(note, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L77">        UiStyle.rtl(root);</span>
+<span class="nc" id="L78">        setContentPane(root);</span>
+
+<span class="nc" id="L80">        refresh();</span>
+
+<span class="nc" id="L82">        timer = new javax.swing.Timer(2500, e -&gt; refresh());</span>
+<span class="nc" id="L83">        timer.start();</span>
+
+<span class="nc" id="L85">        addWindowListener(new java.awt.event.WindowAdapter() {</span>
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+<span class="nc" id="L88">                timer.stop();</span>
+<span class="nc" id="L89">            }</span>
+        });
+<span class="nc" id="L91">    }</span>
+
+    private void refresh() {
+<span class="nc" id="L94">        Order latest = orders.findById(order.getId()).orElse(order);</span>
+
+<span class="nc" id="L96">        current.setText(</span>
+<span class="nc" id="L97">            &quot;الحالة الحالية: &quot; + UiStyle.arabicStatus(latest.getStatus())</span>
+        );
+
+<span class="nc" id="L100">        driver.setText(&quot;السائق: &quot; + driverDetails());</span>
+
+<span class="nc" id="L102">        timeline.setText(</span>
+<span class="nc" id="L103">            OrderTrackingFormatter.formatTimeline(latest)</span>
+        );
+
+<span class="nc" id="L106">        timeline.setCaretPosition(0);</span>
+<span class="nc" id="L107">    }</span>
+
+    private String driverDetails() {
+<span class="nc" id="L110">        Optional&lt;String&gt; id =</span>
+<span class="nc" id="L111">            new DriverAssignmentRepository().findDriverId(order.getId());</span>
+
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (id.isEmpty()) {</span>
+<span class="nc" id="L114">            return &quot;لم يتم إسناد سائق بعد&quot;;</span>
+        }
+
+<span class="nc" id="L117">        return new DriverRepository()</span>
+<span class="nc" id="L118">            .findAll()</span>
+<span class="nc" id="L119">            .stream()</span>
+<span class="nc" id="L120">            .filter(d -&gt; d.getId().equals(id.get()))</span>
+<span class="nc" id="L121">            .findFirst()</span>
+<span class="nc" id="L122">            .map(d -&gt; d.getName() + &quot; (&quot; + d.getType() + &quot;)&quot;)</span>
+<span class="nc" id="L123">            .orElse(&quot;تم إسناد سائق رقم &quot; + id.get());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
